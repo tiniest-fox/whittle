@@ -150,6 +150,20 @@ describe("the guards", () => {
     expect(find(results, `drop the error 'Empty'`).verdict.outcome).toBe("breaks-in-src")
     expect(find(results, `drop the error 'NaN'`).verdict.outcome).toBe("survives")
   })
+
+  it("drops null from a named return type by wrapping it in Exclude", () => {
+    const config = fixture({
+      "src/lib.ts": [
+        "type Name = string | null",
+        "export const name = (id: string): Name => (id === '' ? null : id)",
+        "",
+      ].join("\n"),
+    })
+    const { mutation, verdict } = find(judge(config), "drop null from the return type")
+    expect(mutation.kind).toBe("P4")
+    expect(mutation.edit.text).toBe("Exclude<Name, null>")
+    expect(verdict.outcome).toBe("breaks-in-src")
+  })
 })
 
 describe("the cache", () => {

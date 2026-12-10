@@ -2,7 +2,7 @@ import type { Instant, ShipmentId } from "@corpus/core"
 
 export type Event = { readonly at: Instant; readonly where: string }
 
-/** A named nullable type: P4 reads only the members written in a return type. */
+/** A named nullable type: P4 sees through the name, and drops the null in it. */
 export type MaybeEvent = Event | null
 
 export type Shipment = {

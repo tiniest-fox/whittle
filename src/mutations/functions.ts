@@ -6,7 +6,15 @@ import { Node, type ParameterDeclaration, type TypeNode } from "ts-morph"
 import type { Edit, ErrorChannel, MutationKind } from "../model/mutation.ts"
 import { nullableNarrowings } from "./nullable.ts"
 import type { PluginMutation } from "./plugin.ts"
-import { discriminantOf, literalText, membersOf, nullishOf, withoutMembers } from "./type-text.ts"
+import {
+  discriminantOf,
+  literalText,
+  membersOf,
+  nullishesOf,
+  nullishOf,
+  withoutMembers,
+  withoutNullish,
+} from "./type-text.ts"
 
 /** A function the core narrows: its name, the node holding its signature and whether it is exported. */
 export type FunctionTarget = {
@@ -109,7 +117,10 @@ const unionParameters = (target: FunctionTarget): Array<PluginMutation> =>
     })
   })
 
-/** P4 and B: drop `undefined` or `null` from the return type, or one error from its error channel. */
+/**
+ * P4 and B: drop `undefined` or `null` from the return type, written in it or carried by a type it
+ * names, as P1 does for a parameter; or drop one error from its error channel.
+ */
 const returns = (
   target: FunctionTarget,
   channels: ReadonlyArray<ErrorChannel>,
@@ -119,21 +130,15 @@ const returns = (
     return []
   }
   const span = { start: returned.getStart(), end: returned.getEnd() }
-  const nullable = membersOf(returned).flatMap((member) => {
-    const nullish = nullishOf(member)
-    const text = withoutMembers(returned, (other) => other === member)
-    return nullish === undefined
-      ? []
-      : [
-          mutationOf(
-            target,
-            "P4",
-            `drop ${nullish} from the return type`,
-            { ...span, text },
-            "none",
-          ),
-        ]
-  })
+  const nullable = nullishesOf(returned).map((nullish) =>
+    mutationOf(
+      target,
+      "P4",
+      `drop ${nullish} from the return type`,
+      { ...span, text: withoutNullish(returned, nullish) },
+      "none",
+    ),
+  )
   const errors = errorMembers(returned, channels).map((dropped) =>
     mutationOf(target, "B", `drop the error ${dropped.member.getText()}`, dropped.edit, "none"),
   )
