@@ -17,3 +17,7 @@ export const charge = (
 
 export const paymentLabel = (payment: Payment): string =>
   payment.method === "card" ? `card ending ${payment.last4}` : payment.method
+
+/** Its error channel allows `undefined`, which no refund gives: B survives, and `??` dies. */
+export const refund = (payment: Payment): Result<string, "Closed" | undefined> =>
+  payment.method === "voucher" ? err("Closed") : ok(payment.method)

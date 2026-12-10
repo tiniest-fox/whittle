@@ -1,0 +1,500 @@
+[
+  {
+    "mutation": {
+      "kind": "P1",
+      "target": "greet",
+      "label": "make name required",
+      "edit": {
+        "start": 26,
+        "end": 35,
+        "text": ": Exclude<string, undefined>"
+      },
+      "own": {
+        "start": 21,
+        "end": 74
+      },
+      "removesField": false,
+      "file": "packages/api/src/greeting.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": [
+        {
+          "file": "packages/api/src/greeting.ts",
+          "line": 1,
+          "text": "name ?? 'there'",
+          "reason": "`??` on a value never null or undefined"
+        }
+      ]
+    }
+  },
+  {
+    "mutation": {
+      "kind": "F",
+      "target": "ProductSchema",
+      "label": "require weightGrams",
+      "edit": {
+        "start": 302,
+        "end": 332,
+        "text": "schema.number"
+      },
+      "removesField": false,
+      "file": "packages/catalog/src/product.ts",
+      "affects": 2
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": [
+        {
+          "file": "packages/catalog/src/product.ts",
+          "line": 32,
+          "text": "record.weightGrams ?? null",
+          "reason": "`??` on a value never null or undefined"
+        }
+      ]
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "advance",
+      "label": "drop \"cancelled\" from status",
+      "edit": {
+        "start": 240,
+        "end": 246,
+        "text": "Exclude<Status, \"cancelled\">"
+      },
+      "own": {
+        "start": 231,
+        "end": 503
+      },
+      "removesField": false,
+      "file": "packages/orders/src/status.ts",
+      "affects": 102
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 50,
+          "code": 2345,
+          "message": "Argument of type 'Status' is not assignable to parameter of type '\"draft\" | \"placed\" | \"paid\" | \"shipped\"'.   Type '\"cancelled\"' is not assignable to type '\"draft\" | \"placed\" | \"paid\" | \"shipped\"'."
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "advance",
+      "label": "drop \"draft\" from status",
+      "edit": {
+        "start": 240,
+        "end": 246,
+        "text": "Exclude<Status, \"draft\">"
+      },
+      "own": {
+        "start": 231,
+        "end": 503
+      },
+      "removesField": false,
+      "file": "packages/orders/src/status.ts",
+      "affects": 102
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 50,
+          "code": 2345,
+          "message": "Argument of type 'Status' is not assignable to parameter of type '\"placed\" | \"paid\" | \"shipped\" | \"cancelled\"'.   Type '\"draft\"' is not assignable to type '\"placed\" | \"paid\" | \"shipped\" | \"cancelled\"'."
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "advance",
+      "label": "drop \"paid\" from status",
+      "edit": {
+        "start": 240,
+        "end": 246,
+        "text": "Exclude<Status, \"paid\">"
+      },
+      "own": {
+        "start": 231,
+        "end": 503
+      },
+      "removesField": false,
+      "file": "packages/orders/src/status.ts",
+      "affects": 102
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 50,
+          "code": 2345,
+          "message": "Argument of type 'Status' is not assignable to parameter of type '\"draft\" | \"placed\" | \"shipped\" | \"cancelled\"'.   Type '\"paid\"' is not assignable to type '\"draft\" | \"placed\" | \"shipped\" | \"cancelled\"'."
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "advance",
+      "label": "drop \"placed\" from status",
+      "edit": {
+        "start": 240,
+        "end": 246,
+        "text": "Exclude<Status, \"placed\">"
+      },
+      "own": {
+        "start": 231,
+        "end": 503
+      },
+      "removesField": false,
+      "file": "packages/orders/src/status.ts",
+      "affects": 102
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 50,
+          "code": 2345,
+          "message": "Argument of type 'Status' is not assignable to parameter of type '\"draft\" | \"paid\" | \"shipped\" | \"cancelled\"'.   Type '\"placed\"' is not assignable to type '\"draft\" | \"paid\" | \"shipped\" | \"cancelled\"'."
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "advance",
+      "label": "drop \"shipped\" from status",
+      "edit": {
+        "start": 240,
+        "end": 246,
+        "text": "Exclude<Status, \"shipped\">"
+      },
+      "own": {
+        "start": 231,
+        "end": 503
+      },
+      "removesField": false,
+      "file": "packages/orders/src/status.ts",
+      "affects": 102
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 50,
+          "code": 2345,
+          "message": "Argument of type 'Status' is not assignable to parameter of type '\"draft\" | \"placed\" | \"paid\" | \"cancelled\"'.   Type '\"shipped\"' is not assignable to type '\"draft\" | \"placed\" | \"paid\" | \"cancelled\"'."
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "E",
+      "target": "Address",
+      "label": "remove line1",
+      "edit": {
+        "start": 26,
+        "end": 48,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 306
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 12,
+          "code": 2551,
+          "message": "Property 'line1' does not exist on type 'Address'. Did you mean 'line2'?"
+        },
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 20,
+          "code": 2561,
+          "message": "Object literal may only specify known properties, but 'line1' does not exist in type 'Address'. Did you mean to write 'line2'?"
+        }
+      ],
+      "deadBranches": [],
+      "fieldUse": "read"
+    }
+  },
+  {
+    "mutation": {
+      "kind": "E",
+      "target": "Address",
+      "label": "remove line2",
+      "edit": {
+        "start": 51,
+        "end": 86,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 306
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 12,
+          "code": 2551,
+          "message": "Property 'line2' does not exist on type 'Address'. Did you mean 'line1'?"
+        }
+      ],
+      "deadBranches": [],
+      "fieldUse": "read"
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P1",
+      "target": "Address",
+      "label": "make line2 required",
+      "edit": {
+        "start": 65,
+        "end": 86,
+        "text": ": string"
+      },
+      "removesField": false,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 306
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 19,
+          "code": 2741,
+          "message": "Property 'line2' is missing in type '{ line1: string; city: string; postcode: null; country: string; instructions: undefined; }' but required in type 'Address'."
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "E",
+      "target": "Address",
+      "label": "remove city",
+      "edit": {
+        "start": 89,
+        "end": 110,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 306
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 12,
+          "code": 2339,
+          "message": "Property 'city' does not exist on type 'Address'."
+        },
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 21,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and 'city' does not exist in type 'Address'."
+        }
+      ],
+      "deadBranches": [],
+      "fieldUse": "read"
+    }
+  },
+  {
+    "mutation": {
+      "kind": "E",
+      "target": "Address",
+      "label": "remove postcode",
+      "edit": {
+        "start": 113,
+        "end": 145,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 306
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 12,
+          "code": 2339,
+          "message": "Property 'postcode' does not exist on type 'Address'."
+        },
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 22,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and 'postcode' does not exist in type 'Address'."
+        }
+      ],
+      "deadBranches": [],
+      "fieldUse": "read"
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P1",
+      "target": "Address",
+      "label": "drop null from postcode",
+      "edit": {
+        "start": 130,
+        "end": 145,
+        "text": ": string"
+      },
+      "removesField": false,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 306
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 22,
+          "code": 2322,
+          "message": "Type 'null' is not assignable to type 'string'."
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "E",
+      "target": "Address",
+      "label": "remove country",
+      "edit": {
+        "start": 148,
+        "end": 172,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 306
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 12,
+          "code": 2339,
+          "message": "Property 'country' does not exist on type 'Address'."
+        },
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 17,
+          "code": 2339,
+          "message": "Property 'country' does not exist on type 'Address'."
+        },
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 17,
+          "code": 2339,
+          "message": "Property 'country' does not exist on type 'Address'."
+        },
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 23,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and 'country' does not exist in type 'Address'."
+        }
+      ],
+      "deadBranches": [],
+      "fieldUse": "read"
+    }
+  },
+  {
+    "mutation": {
+      "kind": "E",
+      "target": "Address",
+      "label": "remove instructions",
+      "edit": {
+        "start": 235,
+        "end": 276,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 306
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 24,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and 'instructions' does not exist in type 'Address'."
+        }
+      ],
+      "deadBranches": [],
+      "fieldUse": "written-only"
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P1",
+      "target": "Address",
+      "label": "drop undefined from instructions",
+      "edit": {
+        "start": 256,
+        "end": 276,
+        "text": ": string"
+      },
+      "removesField": false,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 306
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 24,
+          "code": 2322,
+          "message": "Type 'undefined' is not assignable to type 'string'."
+        }
+      ],
+      "deadBranches": []
+    }
+  }
+]

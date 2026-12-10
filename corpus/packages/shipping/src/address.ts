@@ -23,3 +23,8 @@ export const address = (line1: string, city: string, country: string): Address =
   country,
   instructions: undefined,
 })
+
+/** A label's text; only `Printable` names `title`, so removing it breaks neither a read nor a write. */
+export type Label = { readonly title: string; readonly barcode: string }
+
+export type Printable = Pick<Label, "title">

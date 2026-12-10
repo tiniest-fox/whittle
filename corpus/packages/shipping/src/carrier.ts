@@ -26,3 +26,6 @@ export const describeCarrier = (carrier: Carrier): string =>
 
 export const isExpress = (carrier: Carrier): boolean =>
   carrier.type === "Courier" && carrier.sameDay
+
+/** Nullable in its return type, never in its body: P4 survives, and a caller's `??` dies. */
+export const carrierFor = (code: CarrierCode): Carrier | null => ({ type: "Post", code })

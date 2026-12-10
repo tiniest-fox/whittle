@@ -46,7 +46,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 26,
+          "line": 33,
           "code": 2322,
           "message": "Type '\"card\"' is not assignable to type '\"transfer\" | \"voucher\"'."
         }
@@ -125,7 +125,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 27,
+          "line": 34,
           "code": 2554,
           "message": "Expected 2 arguments, but got 1."
         }
@@ -156,7 +156,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 34,
+          "line": 41,
           "code": 2345,
           "message": "Argument of type 'MaybeEvent' is not assignable to parameter of type 'Event'.   Type 'null' is not assignable to type 'Event'."
         }
@@ -264,13 +264,13 @@
       "target": "handle",
       "label": "drop { readonly path: \"/checkout\" } from route",
       "edit": {
-        "start": 730,
-        "end": 735,
+        "start": 812,
+        "end": 817,
         "text": "Exclude<Route, { readonly path: \"/checkout\" }>"
       },
       "own": {
-        "start": 719,
-        "end": 1589
+        "start": 801,
+        "end": 1671
       },
       "removesField": false,
       "file": "packages/api/src/routes.ts",
@@ -282,13 +282,13 @@
       "deadBranches": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 21,
+          "line": 28,
           "text": "Type '\"/checkout\"' is not comparable to type '\"/track\" | \"/search\"'.",
           "reason": "the function's own body no longer compiles (TS2678)"
         },
         {
           "file": "packages/api/src/routes.ts",
-          "line": 22,
+          "line": 29,
           "text": "Property 'body' does not exist on type 'never'.",
           "reason": "the function's own body no longer compiles (TS2339)"
         }
@@ -301,13 +301,13 @@
       "target": "handle",
       "label": "drop { readonly path: \"/search\" } from route",
       "edit": {
-        "start": 730,
-        "end": 735,
+        "start": 812,
+        "end": 817,
         "text": "Exclude<Route, { readonly path: \"/search\" }>"
       },
       "own": {
-        "start": 719,
-        "end": 1589
+        "start": 801,
+        "end": 1671
       },
       "removesField": false,
       "file": "packages/api/src/routes.ts",
@@ -332,13 +332,13 @@
       "target": "handle",
       "label": "drop { readonly path: \"/track\" } from route",
       "edit": {
-        "start": 730,
-        "end": 735,
+        "start": 812,
+        "end": 817,
         "text": "Exclude<Route, { readonly path: \"/track\" }>"
       },
       "own": {
-        "start": 719,
-        "end": 1589
+        "start": 801,
+        "end": 1671
       },
       "removesField": false,
       "file": "packages/api/src/routes.ts",
@@ -363,13 +363,13 @@
       "target": "describe",
       "label": "drop { readonly kind: \"bundle\" } from category",
       "edit": {
-        "start": 1814,
-        "end": 1822,
+        "start": 1896,
+        "end": 1904,
         "text": "Exclude<Category, { readonly kind: \"bundle\" }>"
       },
       "own": {
-        "start": 1803,
-        "end": 1858
+        "start": 1885,
+        "end": 1940
       },
       "removesField": false,
       "file": "packages/api/src/routes.ts",
@@ -387,13 +387,13 @@
       "target": "describe",
       "label": "drop { readonly kind: \"digital\" } from category",
       "edit": {
-        "start": 1814,
-        "end": 1822,
+        "start": 1896,
+        "end": 1904,
         "text": "Exclude<Category, { readonly kind: \"digital\" }>"
       },
       "own": {
-        "start": 1803,
-        "end": 1858
+        "start": 1885,
+        "end": 1940
       },
       "removesField": false,
       "file": "packages/api/src/routes.ts",
@@ -411,13 +411,13 @@
       "target": "describe",
       "label": "drop { readonly kind: \"physical\" } from category",
       "edit": {
-        "start": 1814,
-        "end": 1822,
+        "start": 1896,
+        "end": 1904,
         "text": "Exclude<Category, { readonly kind: \"physical\" }>"
       },
       "own": {
-        "start": 1803,
-        "end": 1858
+        "start": 1885,
+        "end": 1940
       },
       "removesField": false,
       "file": "packages/api/src/routes.ts",
@@ -435,13 +435,85 @@
       "target": "describe",
       "label": "drop { readonly kind: \"service\" } from category",
       "edit": {
-        "start": 1814,
-        "end": 1822,
+        "start": 1896,
+        "end": 1904,
         "text": "Exclude<Category, { readonly kind: \"service\" }>"
       },
       "own": {
-        "start": 1803,
-        "end": 1858
+        "start": 1885,
+        "end": 1940
+      },
+      "removesField": false,
+      "file": "packages/api/src/routes.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "refundText",
+      "label": "drop { readonly method: \"card\" } from payment",
+      "edit": {
+        "start": 2411,
+        "end": 2418,
+        "text": "Exclude<Payment, { readonly method: \"card\" }>"
+      },
+      "own": {
+        "start": 2401,
+        "end": 2539
+      },
+      "removesField": false,
+      "file": "packages/api/src/routes.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "refundText",
+      "label": "drop { readonly method: \"transfer\" } from payment",
+      "edit": {
+        "start": 2411,
+        "end": 2418,
+        "text": "Exclude<Payment, { readonly method: \"transfer\" }>"
+      },
+      "own": {
+        "start": 2401,
+        "end": 2539
+      },
+      "removesField": false,
+      "file": "packages/api/src/routes.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "refundText",
+      "label": "drop { readonly method: \"voucher\" } from payment",
+      "edit": {
+        "start": 2411,
+        "end": 2418,
+        "text": "Exclude<Payment, { readonly method: \"voucher\" }>"
+      },
+      "own": {
+        "start": 2401,
+        "end": 2539
       },
       "removesField": false,
       "file": "packages/api/src/routes.ts",
@@ -540,7 +612,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 27,
+          "line": 34,
           "code": 2339,
           "message": "Property 'gross' does not exist on type 'Invoice'."
         }
@@ -977,7 +1049,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 55,
+          "line": 62,
           "code": 2322,
           "message": "Type '\"card\"' is not assignable to type '\"transfer\" | \"voucher\"'."
         }
@@ -1031,6 +1103,153 @@
       "outcome": "survives",
       "broken": [],
       "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "refund",
+      "label": "drop { readonly method: \"card\" } from payment",
+      "edit": {
+        "start": 857,
+        "end": 864,
+        "text": "Exclude<Payment, { readonly method: \"card\" }>"
+      },
+      "own": {
+        "start": 847,
+        "end": 974
+      },
+      "removesField": false,
+      "file": "packages/billing/src/payment.ts",
+      "affects": 2
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 68,
+          "code": 2345,
+          "message": "Argument of type 'Payment' is not assignable to parameter of type '{ readonly method: \"transfer\"; readonly iban: string; } | { readonly method: \"voucher\"; readonly code: string; readonly balance: Money; }'.   Type '{ readonly method: \"card\"; readonly last4: string; }' is not assignable to type '{ readonly method: \"transfer\"; readonly iban: string; } | { readonly method: \"voucher\"; readonly code: string; readonly balance: Money; }'.     Type '{ readonly method: \"card\"; readonly last4: string; }' is missing the following properties from type '{ readonly method: \"voucher\"; readonly code: string; readonly balance: Money; }': code, balance"
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "refund",
+      "label": "drop { readonly method: \"transfer\" } from payment",
+      "edit": {
+        "start": 857,
+        "end": 864,
+        "text": "Exclude<Payment, { readonly method: \"transfer\" }>"
+      },
+      "own": {
+        "start": 847,
+        "end": 974
+      },
+      "removesField": false,
+      "file": "packages/billing/src/payment.ts",
+      "affects": 2
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 68,
+          "code": 2345,
+          "message": "Argument of type 'Payment' is not assignable to parameter of type '{ readonly method: \"card\"; readonly last4: string; } | { readonly method: \"voucher\"; readonly code: string; readonly balance: Money; }'.   Type '{ readonly method: \"transfer\"; readonly iban: string; }' is not assignable to type '{ readonly method: \"card\"; readonly last4: string; } | { readonly method: \"voucher\"; readonly code: string; readonly balance: Money; }'.     Type '{ readonly method: \"transfer\"; readonly iban: string; }' is missing the following properties from type '{ readonly method: \"voucher\"; readonly code: string; readonly balance: Money; }': code, balance"
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "refund",
+      "label": "drop { readonly method: \"voucher\" } from payment",
+      "edit": {
+        "start": 857,
+        "end": 864,
+        "text": "Exclude<Payment, { readonly method: \"voucher\" }>"
+      },
+      "own": {
+        "start": 847,
+        "end": 974
+      },
+      "removesField": false,
+      "file": "packages/billing/src/payment.ts",
+      "affects": 2
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 68,
+          "code": 2345,
+          "message": "Argument of type 'Payment' is not assignable to parameter of type '{ readonly method: \"card\"; readonly last4: string; } | { readonly method: \"transfer\"; readonly iban: string; }'.   Type '{ readonly method: \"voucher\"; readonly code: string; readonly balance: Money; }' is not assignable to type '{ readonly method: \"card\"; readonly last4: string; } | { readonly method: \"transfer\"; readonly iban: string; }'.     Property 'iban' is missing in type '{ readonly method: \"voucher\"; readonly code: string; readonly balance: Money; }' but required in type '{ readonly method: \"transfer\"; readonly iban: string; }'."
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "B",
+      "target": "refund",
+      "label": "drop the error \"Closed\"",
+      "edit": {
+        "start": 882,
+        "end": 902,
+        "text": "undefined"
+      },
+      "removesField": false,
+      "file": "packages/billing/src/payment.ts",
+      "affects": 2
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/billing/src/payment.ts",
+          "line": 23,
+          "code": 2322,
+          "message": "Type 'Result<never, string>' is not assignable to type 'Result<string, undefined>'.   Type '{ readonly ok: false; readonly error: string; }' is not assignable to type 'Result<string, undefined>'.     Type '{ readonly ok: false; readonly error: string; }' is not assignable to type '{ readonly ok: false; readonly error: undefined; }'.       Types of property 'error' are incompatible.         Type 'string' is not assignable to type 'undefined'."
+        }
+      ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "B",
+      "target": "refund",
+      "label": "drop the error undefined",
+      "edit": {
+        "start": 882,
+        "end": 902,
+        "text": "\"Closed\""
+      },
+      "removesField": false,
+      "file": "packages/billing/src/payment.ts",
+      "affects": 2
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 69,
+          "text": "refunded.error ?? \"unknown\"",
+          "reason": "`??` on a value never null or undefined"
+        }
+      ]
     }
   },
   {
@@ -1273,7 +1492,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 55,
+          "line": 62,
           "code": 2345,
           "message": "Argument of type '\"down\"' is not assignable to parameter of type '\"up\" | \"even\" | undefined'."
         }
@@ -1366,7 +1585,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 48,
+          "line": 55,
           "code": 2345,
           "message": "Argument of type 'Category' is not assignable to parameter of type '{ readonly kind: \"physical\"; readonly shelf: string; } | { readonly kind: \"digital\"; readonly downloadUrl: string; } | { readonly kind: \"service\"; readonly hours: number; }'.   Type '{ readonly kind: \"bundle\"; readonly items: readonly string[]; }' is not assignable to type '{ readonly kind: \"physical\"; readonly shelf: string; } | { readonly kind: \"digital\"; readonly downloadUrl: string; } | { readonly kind: \"service\"; readonly hours: number; }'.     Property 'hours' is missing in type '{ readonly kind: \"bundle\"; readonly items: readonly string[]; }' but required in type '{ readonly kind: \"service\"; readonly hours: number; }'."
         }
@@ -1397,7 +1616,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 48,
+          "line": 55,
           "code": 2345,
           "message": "Argument of type 'Category' is not assignable to parameter of type '{ readonly kind: \"physical\"; readonly shelf: string; } | { readonly kind: \"service\"; readonly hours: number; } | { readonly kind: \"bundle\"; readonly items: readonly string[]; }'.   Type '{ readonly kind: \"digital\"; readonly downloadUrl: string; }' is not assignable to type '{ readonly kind: \"physical\"; readonly shelf: string; } | { readonly kind: \"service\"; readonly hours: number; } | { readonly kind: \"bundle\"; readonly items: readonly string[]; }'.     Property 'items' is missing in type '{ readonly kind: \"digital\"; readonly downloadUrl: string; }' but required in type '{ readonly kind: \"bundle\"; readonly items: readonly string[]; }'."
         }
@@ -1428,7 +1647,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 48,
+          "line": 55,
           "code": 2345,
           "message": "Argument of type 'Category' is not assignable to parameter of type '{ readonly kind: \"digital\"; readonly downloadUrl: string; } | { readonly kind: \"service\"; readonly hours: number; } | { readonly kind: \"bundle\"; readonly items: readonly string[]; }'.   Type '{ readonly kind: \"physical\"; readonly shelf: string; }' is not assignable to type '{ readonly kind: \"digital\"; readonly downloadUrl: string; } | { readonly kind: \"service\"; readonly hours: number; } | { readonly kind: \"bundle\"; readonly items: readonly string[]; }'.     Property 'items' is missing in type '{ readonly kind: \"physical\"; readonly shelf: string; }' but required in type '{ readonly kind: \"bundle\"; readonly items: readonly string[]; }'."
         }
@@ -1459,7 +1678,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 48,
+          "line": 55,
           "code": 2345,
           "message": "Argument of type 'Category' is not assignable to parameter of type '{ readonly kind: \"physical\"; readonly shelf: string; } | { readonly kind: \"digital\"; readonly downloadUrl: string; } | { readonly kind: \"bundle\"; readonly items: readonly string[]; }'.   Type '{ readonly kind: \"service\"; readonly hours: number; }' is not assignable to type '{ readonly kind: \"physical\"; readonly shelf: string; } | { readonly kind: \"digital\"; readonly downloadUrl: string; } | { readonly kind: \"bundle\"; readonly items: readonly string[]; }'.     Property 'items' is missing in type '{ readonly kind: \"service\"; readonly hours: number; }' but required in type '{ readonly kind: \"bundle\"; readonly items: readonly string[]; }'."
         }
@@ -1889,7 +2108,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 38,
+          "line": 45,
           "code": 2339,
           "message": "Property 'name' does not exist on type 'Product'."
         }
@@ -2132,6 +2351,135 @@
           "message": "Expected 2 arguments, but got 1."
         }
       ],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "E",
+      "target": "Dimensions",
+      "label": "remove width",
+      "edit": {
+        "start": 1452,
+        "end": 1475,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/catalog/src/product.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "E",
+      "target": "Dimensions",
+      "label": "remove depth",
+      "edit": {
+        "start": 1476,
+        "end": 1499,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/catalog/src/product.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": [
+        {
+          "file": "packages/catalog/src/product.ts",
+          "line": 46,
+          "text": "dimensions[side] ?? 0",
+          "reason": "`??` on a value never null or undefined"
+        }
+      ]
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P1",
+      "target": "Dimensions",
+      "label": "make depth required",
+      "edit": {
+        "start": 1490,
+        "end": 1499,
+        "text": ": Exclude<number, undefined>"
+      },
+      "removesField": false,
+      "file": "packages/catalog/src/product.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": [
+        {
+          "file": "packages/catalog/src/product.ts",
+          "line": 46,
+          "text": "dimensions[side] ?? 0",
+          "reason": "`??` on a value never null or undefined"
+        }
+      ]
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "measure",
+      "label": "drop \"depth\" from side",
+      "edit": {
+        "start": 1557,
+        "end": 1573,
+        "text": "Exclude<keyof Dimensions, \"depth\">"
+      },
+      "own": {
+        "start": 1526,
+        "end": 1609
+      },
+      "removesField": false,
+      "file": "packages/catalog/src/product.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": [
+        {
+          "file": "packages/catalog/src/product.ts",
+          "line": 46,
+          "text": "dimensions[side] ?? 0",
+          "reason": "`??` on a value never null or undefined"
+        }
+      ]
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P2",
+      "target": "measure",
+      "label": "drop \"width\" from side",
+      "edit": {
+        "start": 1557,
+        "end": 1573,
+        "text": "Exclude<keyof Dimensions, \"width\">"
+      },
+      "own": {
+        "start": 1526,
+        "end": 1609
+      },
+      "removesField": false,
+      "file": "packages/catalog/src/product.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
       "deadBranches": []
     }
   },
@@ -3404,7 +3752,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 22,
+          "line": 29,
           "code": 2339,
           "message": "Property 'parse' does not exist on type 'Schema<{ customer: Field<string>; products: Field<readonly string[]>; coupon: Field<string | undefined>; region: Field<\"eu\" | \"uk\" | \"us\" | undefined>; express: Field<boolean | undefined>; }>'."
         }
@@ -4418,7 +4766,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 46,
+          "line": 53,
           "code": 2345,
           "message": "Argument of type '\"draft\" | \"placed\" | \"paid\" | \"shipped\"' is not assignable to parameter of type '\"placed\" | \"paid\" | \"shipped\"'.   Type '\"draft\"' is not assignable to type '\"placed\" | \"paid\" | \"shipped\"'."
         }
@@ -4449,7 +4797,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 46,
+          "line": 53,
           "code": 2345,
           "message": "Argument of type '\"draft\" | \"placed\" | \"paid\" | \"shipped\"' is not assignable to parameter of type '\"draft\" | \"placed\" | \"shipped\"'.   Type '\"paid\"' is not assignable to type '\"draft\" | \"placed\" | \"shipped\"'."
         }
@@ -4480,7 +4828,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 46,
+          "line": 53,
           "code": 2345,
           "message": "Argument of type '\"draft\" | \"placed\" | \"paid\" | \"shipped\"' is not assignable to parameter of type '\"draft\" | \"paid\" | \"shipped\"'.   Type '\"placed\"' is not assignable to type '\"draft\" | \"paid\" | \"shipped\"'."
         }
@@ -4511,7 +4859,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 46,
+          "line": 53,
           "code": 2345,
           "message": "Argument of type '\"draft\" | \"placed\" | \"paid\" | \"shipped\"' is not assignable to parameter of type '\"draft\" | \"placed\" | \"paid\"'.   Type '\"shipped\"' is not assignable to type '\"draft\" | \"placed\" | \"paid\"'."
         }
@@ -4542,7 +4890,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 43,
+          "line": 50,
           "code": 2345,
           "message": "Argument of type 'Status' is not assignable to parameter of type '\"draft\" | \"placed\" | \"paid\" | \"shipped\"'.   Type '\"cancelled\"' is not assignable to type '\"draft\" | \"placed\" | \"paid\" | \"shipped\"'."
         }
@@ -4573,7 +4921,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 43,
+          "line": 50,
           "code": 2345,
           "message": "Argument of type 'Status' is not assignable to parameter of type '\"placed\" | \"paid\" | \"shipped\" | \"cancelled\"'.   Type '\"draft\"' is not assignable to type '\"placed\" | \"paid\" | \"shipped\" | \"cancelled\"'."
         }
@@ -4604,7 +4952,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 43,
+          "line": 50,
           "code": 2345,
           "message": "Argument of type 'Status' is not assignable to parameter of type '\"draft\" | \"placed\" | \"shipped\" | \"cancelled\"'.   Type '\"paid\"' is not assignable to type '\"draft\" | \"placed\" | \"shipped\" | \"cancelled\"'."
         }
@@ -4635,7 +4983,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 43,
+          "line": 50,
           "code": 2345,
           "message": "Argument of type 'Status' is not assignable to parameter of type '\"draft\" | \"paid\" | \"shipped\" | \"cancelled\"'.   Type '\"placed\"' is not assignable to type '\"draft\" | \"paid\" | \"shipped\" | \"cancelled\"'."
         }
@@ -4666,7 +5014,7 @@
       "broken": [
         {
           "file": "packages/api/src/routes.ts",
-          "line": 43,
+          "line": 50,
           "code": 2345,
           "message": "Argument of type 'Status' is not assignable to parameter of type '\"draft\" | \"placed\" | \"paid\" | \"cancelled\"'.   Type '\"shipped\"' is not assignable to type '\"draft\" | \"placed\" | \"paid\" | \"cancelled\"'."
         }
@@ -5721,6 +6069,54 @@
   },
   {
     "mutation": {
+      "kind": "E",
+      "target": "Label",
+      "label": "remove title",
+      "edit": {
+        "start": 877,
+        "end": 900,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "breaks-in-src",
+      "broken": [
+        {
+          "file": "packages/shipping/src/address.ts",
+          "line": 30,
+          "code": 2344,
+          "message": "Type '\"title\"' does not satisfy the constraint '\"barcode\"'."
+        }
+      ],
+      "deadBranches": [],
+      "fieldUse": "other"
+    }
+  },
+  {
+    "mutation": {
+      "kind": "E",
+      "target": "Label",
+      "label": "remove barcode",
+      "edit": {
+        "start": 901,
+        "end": 925,
+        "text": ""
+      },
+      "removesField": true,
+      "file": "packages/shipping/src/address.ts",
+      "affects": 1
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
       "kind": "P2",
       "target": "describeCarrier",
       "label": "drop { readonly type: \"Courier\" } from carrier",
@@ -5735,14 +6131,14 @@
       },
       "removesField": false,
       "file": "packages/shipping/src/carrier.ts",
-      "affects": 101
+      "affects": 102
     },
     "verdict": {
       "outcome": "breaks-in-src",
       "broken": [
         {
-          "file": "packages/feature-00/src/service.ts",
-          "line": 21,
+          "file": "packages/api/src/routes.ts",
+          "line": 65,
           "code": 2345,
           "message": "Argument of type 'Carrier' is not assignable to parameter of type '{ readonly type: \"Post\"; readonly code: CarrierCode; } | { readonly type: \"Pickup\"; readonly store: string; }'.   Type '{ readonly type: \"Courier\"; readonly code: CarrierCode; readonly sameDay: boolean; }' is not assignable to type '{ readonly type: \"Post\"; readonly code: CarrierCode; } | { readonly type: \"Pickup\"; readonly store: string; }'.     Type '{ readonly type: \"Courier\"; readonly code: CarrierCode; readonly sameDay: boolean; }' is not assignable to type '{ readonly type: \"Post\"; readonly code: CarrierCode; }'.       Types of property 'type' are incompatible.         Type '\"Courier\"' is not assignable to type '\"Post\"'."
         }
@@ -5766,14 +6162,14 @@
       },
       "removesField": false,
       "file": "packages/shipping/src/carrier.ts",
-      "affects": 101
+      "affects": 102
     },
     "verdict": {
       "outcome": "breaks-in-src",
       "broken": [
         {
-          "file": "packages/feature-00/src/service.ts",
-          "line": 21,
+          "file": "packages/api/src/routes.ts",
+          "line": 65,
           "code": 2345,
           "message": "Argument of type 'Carrier' is not assignable to parameter of type '{ readonly type: \"Courier\"; readonly code: CarrierCode; readonly sameDay: boolean; } | { readonly type: \"Post\"; readonly code: CarrierCode; }'.   Type '{ readonly type: \"Pickup\"; readonly store: string; }' is not assignable to type '{ readonly type: \"Courier\"; readonly code: CarrierCode; readonly sameDay: boolean; } | { readonly type: \"Post\"; readonly code: CarrierCode; }'.     Property 'code' is missing in type '{ readonly type: \"Pickup\"; readonly store: string; }' but required in type '{ readonly type: \"Post\"; readonly code: CarrierCode; }'."
         }
@@ -5797,14 +6193,14 @@
       },
       "removesField": false,
       "file": "packages/shipping/src/carrier.ts",
-      "affects": 101
+      "affects": 102
     },
     "verdict": {
       "outcome": "breaks-in-src",
       "broken": [
         {
-          "file": "packages/feature-00/src/service.ts",
-          "line": 21,
+          "file": "packages/api/src/routes.ts",
+          "line": 65,
           "code": 2345,
           "message": "Argument of type 'Carrier' is not assignable to parameter of type '{ readonly type: \"Courier\"; readonly code: CarrierCode; readonly sameDay: boolean; } | { readonly type: \"Pickup\"; readonly store: string; }'.   Type '{ readonly type: \"Post\"; readonly code: CarrierCode; }' is not assignable to type '{ readonly type: \"Courier\"; readonly code: CarrierCode; readonly sameDay: boolean; } | { readonly type: \"Pickup\"; readonly store: string; }'.     Property 'sameDay' is missing in type '{ readonly type: \"Post\"; readonly code: CarrierCode; }' but required in type '{ readonly type: \"Courier\"; readonly code: CarrierCode; readonly sameDay: boolean; }'."
         }
@@ -5903,6 +6299,33 @@
         }
       ],
       "deadBranches": []
+    }
+  },
+  {
+    "mutation": {
+      "kind": "P4",
+      "target": "carrierFor",
+      "label": "drop null from the return type",
+      "edit": {
+        "start": 910,
+        "end": 924,
+        "text": "Carrier"
+      },
+      "removesField": false,
+      "file": "packages/shipping/src/carrier.ts",
+      "affects": 2
+    },
+    "verdict": {
+      "outcome": "survives",
+      "broken": [],
+      "deadBranches": [
+        {
+          "file": "packages/api/src/routes.ts",
+          "line": 65,
+          "text": "carrierFor(code) ?? { type: \"Pickup\", store: \"front desk\" }",
+          "reason": "`??` on a value never null or undefined"
+        }
+      ]
     }
   },
   {

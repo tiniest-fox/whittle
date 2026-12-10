@@ -38,3 +38,9 @@ export const isAvailable = (record: ProductRecord): boolean => record.discontinu
 
 export const describeProduct = (product: Product, fallback?: string): string =>
   product.description ?? fallback ?? product.name
+
+/** `depth` is never read by name, only through `keyof`: removing it leaves `??` dead. */
+export type Dimensions = { readonly width: number; readonly depth?: number }
+
+export const measure = (dimensions: Dimensions, side: keyof Dimensions): number =>
+  dimensions[side] ?? 0

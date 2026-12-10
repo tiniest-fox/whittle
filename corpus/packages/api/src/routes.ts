@@ -1,7 +1,14 @@
 import { type Category, categoryLabel, type Product, search, firstQuery } from "@corpus/catalog"
-import { lastEvent, type Shipment, whereNow } from "@corpus/shipping"
+import {
+  type CarrierCode,
+  carrierFor,
+  describeCarrier,
+  lastEvent,
+  type Shipment,
+  whereNow,
+} from "@corpus/shipping"
 import { advance, canCancel, type Order } from "@corpus/orders"
-import { paymentLabel, rounding } from "@corpus/billing"
+import { type Payment, paymentLabel, refund, rounding } from "@corpus/billing"
 import { prefixOf, parseId } from "@corpus/core"
 import { checkout } from "#/checkout.ts"
 import { renderEvent, renderLabel, renderTotal } from "#/render.ts"
@@ -53,3 +60,11 @@ export const idPrefix = (raw: string): string => prefixOf(parseId(raw) ?? "", "-
 
 export const cardLabel = (): string =>
   paymentLabel({ method: "card", last4: String(rounding("down", 4242.4)) })
+
+export const carrierText = (code: CarrierCode): string =>
+  describeCarrier(carrierFor(code) ?? { type: "Pickup", store: "front desk" })
+
+export const refundText = (payment: Payment): string => {
+  const refunded = refund(payment)
+  return refunded.ok ? refunded.value : (refunded.error ?? "unknown")
+}

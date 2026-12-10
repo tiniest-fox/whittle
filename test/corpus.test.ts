@@ -1,42 +1,76 @@
 /**
- * whittle's golden result: every verdict it gives over the corpus, `corpus/`, compared with
- * `corpus.golden.json`. A change that should not change a verdict leaves the file as it is; one
- * that should is recorded with `pnpm vitest run test/corpus.test.ts -u`, and the difference is
- * read in review.
+ * whittle's golden results over the corpus, `corpus/`:
+ *
+ * - `corpus.golden.json`: every verdict over the hand-written packages, mutated whole.
+ * - `corpus-change.golden.json`: every verdict over a scripted change to a copy of the corpus,
+ *   so what a change selects (the base, the changed lines, what they touch) is held too.
+ *
+ * A change that should not change a verdict leaves both files as they are; one that should
+ * records them with `pnpm vitest run test/corpus.test.ts -u`, and the difference is read in
+ * review.
  */
-import { readdirSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { readdirSync, readFileSync, rmSync } from "node:fs"
+import { join, relative } from "node:path"
 import { describe, expect, it } from "vitest"
+import { changedCopy } from "../corpus/change.ts"
 import { corpusConfig, corpusScope, handWritten } from "../corpus/corpus.ts"
 import { featureNames, generated } from "../corpus/generate.ts"
-import { run } from "../src/run.ts"
+import { type Result, run } from "../src/run.ts"
+
+/** Results as they are recorded: sorted, without `cached`, and with no absolute path. */
+const recorded = (results: ReadonlyArray<Result>, root: string): string => {
+  const sorted = results
+    .map(({ cached: _cached, ...result }) => result)
+    .toSorted(
+      (a, b) =>
+        a.mutation.file.localeCompare(b.mutation.file) ||
+        a.mutation.edit.start - b.mutation.edit.start ||
+        a.mutation.kind.localeCompare(b.mutation.kind) ||
+        a.mutation.label.localeCompare(b.mutation.label),
+    )
+  // A message can name a file by its absolute path; the corpus sits elsewhere in each checkout.
+  return `${JSON.stringify(sorted, undefined, 2).replaceAll(root, "<corpus>")}\n`
+}
 
 describe("the corpus", () => {
   it("holds exactly what corpus/generate.ts writes", async () => {
     const { root } = await corpusConfig()
     const packages = readdirSync(join(root, "packages")).toSorted()
     expect(packages).toEqual([...handWritten, ...featureNames()].toSorted())
-    const expected = Object.fromEntries(generated())
+    // Every file in a generated package, so a stray one fails as surely as a changed one.
     const onDisk = Object.fromEntries(
-      Object.keys(expected).map((path) => [path, readFileSync(join(root, path), "utf8")]),
+      featureNames().flatMap((feature) => {
+        const folder = join(root, "packages", feature)
+        return readdirSync(folder, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => {
+            const path = relative(root, join(entry.parentPath, entry.name))
+            return [path, readFileSync(join(root, path), "utf8")]
+          })
+      }),
     )
-    expect(onDisk).toEqual(expected)
+    expect(onDisk).toEqual(Object.fromEntries(generated()))
   })
 
   it("gives the recorded verdicts", { timeout: 300_000 }, async () => {
     const config = await corpusConfig()
     const { results } = run(config, { scope: corpusScope(config), cache: false })
-    const recorded = results
-      .map(({ cached: _cached, ...result }) => result)
-      .toSorted(
-        (a, b) =>
-          a.mutation.file.localeCompare(b.mutation.file) ||
-          a.mutation.edit.start - b.mutation.edit.start ||
-          a.mutation.kind.localeCompare(b.mutation.kind) ||
-          a.mutation.label.localeCompare(b.mutation.label),
+    await expect(recorded(results, config.root)).toMatchFileSnapshot("./corpus.golden.json")
+  })
+
+  it("gives the recorded verdicts for a scripted change", { timeout: 120_000 }, async () => {
+    const config = await corpusConfig()
+    const { root, main } = changedCopy(config.root)
+    try {
+      // No base is named, so the run falls back from `origin/main`, which is missing, to `main`.
+      const { base, results } = run(
+        { ...config, root },
+        { scope: { type: "change" }, cache: false },
       )
-    // A message can name a file by its absolute path; the corpus sits elsewhere in each checkout.
-    const text = JSON.stringify(recorded, undefined, 2).replaceAll(config.root, "<corpus>")
-    await expect(`${text}\n`).toMatchFileSnapshot("./corpus.golden.json")
+      expect(base).toBe(main)
+      await expect(recorded(results, root)).toMatchFileSnapshot("./corpus-change.golden.json")
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 })
