@@ -42,8 +42,10 @@ it after every step that changes files.
   every verdict over a scripted change to a git copy of it (`corpus/change.ts`) with
   `test/corpus-change.golden.json`. A change meant to keep verdicts leaves both files alone;
   one meant to change them re-records them with `pnpm vitest run test/corpus.test.ts -u`, so
-  the difference is reviewed. Its `feature-NN` packages are written by `corpus/generate.ts`;
-  `pnpm bench` times a run.
+  the difference is reviewed. Its `feature-NN` packages are written by `corpus/generate.ts`.
+  `pnpm bench` times a fixed matrix of scenarios against the agreed targets, each in a fresh
+  process, on generated copies of 439 and 1,639 files with and without the feature-to-feature
+  chain; `pnpm bench <words>` runs only the scenarios named by every word (`--list` names them).
 - whittle knows nothing of any host repository. A project's own transformations belong in a
   plugin in that project, never here.
 
