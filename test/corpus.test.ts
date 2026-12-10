@@ -11,8 +11,8 @@
  */
 import { readdirSync, readFileSync, rmSync } from "node:fs"
 import { join, relative } from "node:path"
-import { describe, expect, it } from "vitest"
-import { changedCopy } from "../corpus/change.ts"
+import { describe, expect, it, vi } from "vitest"
+import { changedCopy, neutralGit } from "../corpus/change.ts"
 import { corpusConfig, corpusScope, handWritten } from "../corpus/corpus.ts"
 import { featureNames, generated } from "../corpus/generate.ts"
 import { type Result, run } from "../src/run.ts"
@@ -60,6 +60,10 @@ describe("the corpus", () => {
 
   it("gives the recorded verdicts for a scripted change", { timeout: 120_000 }, async () => {
     const config = await corpusConfig()
+    // whittle's own git calls during the run see the same neutral environment as the script's.
+    for (const [name, value] of Object.entries(neutralGit(process.env))) {
+      vi.stubEnv(name, value)
+    }
     const { root, main } = changedCopy(config.root)
     try {
       // No base is named, so the run falls back from `origin/main`, which is missing, to `main`.
@@ -71,6 +75,7 @@ describe("the corpus", () => {
       await expect(recorded(results, root)).toMatchFileSnapshot("./corpus-change.golden.json")
     } finally {
       rmSync(root, { recursive: true, force: true })
+      vi.unstubAllEnvs()
     }
   })
 })

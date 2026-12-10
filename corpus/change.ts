@@ -6,7 +6,7 @@
  * does not track.
  */
 import { spawnSync } from "node:child_process"
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { cpSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -37,7 +37,8 @@ const committed: ReadonlyArray<Replace> = [
 
 /** Left in the working tree, uncommitted. */
 const uncommitted: ReadonlyArray<Replace> = [
-  // A field of a type alias: every field of `Address` is narrowed.
+  // A field of a type alias: all of `Address` is touched, so each of its fields is mutated.
+  // `line2`'s `?` and its new `undefined` go together, as `make line2 required`.
   {
     file: "packages/shipping/src/address.ts",
     from: `  readonly line2?: string\n`,
@@ -61,6 +62,31 @@ const untracked: Readonly<Record<string, string>> = {
   ].join("\n"),
 }
 
+/**
+ * The environment git sees while the change is made and while whittle diffs it: the runner's
+ * own, less every `GIT_` variable, which can point git at another repository or inject config,
+ * and with no global or system config, whose settings such as `diff.noprefix` change what
+ * `git diff` prints. `undefined` marks a variable to remove.
+ */
+export const neutralGit = (
+  env: Readonly<Record<string, string | undefined>>,
+): Readonly<Record<string, string | undefined>> => ({
+  ...Object.fromEntries(
+    Object.keys(env)
+      .filter((name) => name.startsWith("GIT_"))
+      .map((name) => [name, undefined]),
+  ),
+  GIT_CONFIG_GLOBAL: "/dev/null",
+  GIT_CONFIG_NOSYSTEM: "1",
+})
+
+const gitEnv = (): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries({ ...process.env, ...neutralGit(process.env) }).filter(
+      (entry): entry is [string, string] => entry[1] !== undefined,
+    ),
+  )
+
 const git = (root: string, ...args: ReadonlyArray<string>): string => {
   const ran = spawnSync(
     "git",
@@ -68,8 +94,7 @@ const git = (root: string, ...args: ReadonlyArray<string>): string => {
     {
       cwd: root,
       encoding: "utf8",
-      // The person's own git settings, such as signing, have no say in a scripted repository.
-      env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" },
+      env: gitEnv(),
     },
   )
   if (ran.status !== 0) {
@@ -91,10 +116,12 @@ const apply = (root: string, replaces: ReadonlyArray<Replace>): void => {
 
 /**
  * Copy the corpus at `corpus` into a new repository with the scripted change made, on a branch
- * off `main`. Answers the copy's root and the commit `main` points at.
+ * off `main`. Answers the copy's root, with symlinks resolved as git names it, and the commit
+ * `main` points at.
  */
 export const changedCopy = (corpus: string): { readonly root: string; readonly main: string } => {
-  const root = mkdtempSync(join(tmpdir(), "whittle-corpus-"))
+  // `tmpdir()` can be a symlink, as on macOS; git names the repository by its real path.
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "whittle-corpus-")))
   cpSync(join(corpus, "packages"), join(root, "packages"), { recursive: true })
   cpSync(join(corpus, "tsconfig.json"), join(root, "tsconfig.json"))
   git(root, "init", "--quiet", "--initial-branch=main")
