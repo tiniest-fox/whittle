@@ -8,7 +8,7 @@
 
 # The whole chain takes a few seconds, so it runs as plain `pnpm verify`, with no skore in
 # between to skip what already passed. If the suite grows slow, run it through
-# `@tiniestfox/skore` as clinicail does, with `--seal git`: `src/io/changed.ts` starts `git`.
+# `@tiniestfox/skore` with `--seal git`: `src/io/changed.ts` starts `git`.
 set -euo pipefail
 
 exec pnpm verify

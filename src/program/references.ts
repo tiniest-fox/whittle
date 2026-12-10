@@ -1,7 +1,7 @@
 /**
  * Which files a narrowing can affect: those that reference the narrowed declaration, and, a few
  * hops out, those that reference a top-level declaration built from it, such as
- * `type Escalation = typeof EscalationSchema.Type` or a function taking an `Escalation`.
+ * `type Checkout = Infer<typeof CheckoutRequest>` or a function taking a `Checkout`.
  *
  * Checking only these, rather than every file that imports the declaration's file, keeps one
  * mutation near a second; a barrel export would otherwise pull in most of a workspace. An error

@@ -9,7 +9,7 @@
  * - `P1` drops `?`, `undefined` or `null` from a parameter or a property.
  * - `P2` drops one member of a parameter's union, on exported functions only.
  * - `E` removes a field from a type.
- * - `F` is a plugin's own narrowing, such as an Effect `Schema.optionalKey` made required.
+ * - `F` is a plugin's own narrowing, such as a schema's optional field made required.
  * - `B` drops one error from a return type's error channel; a guard.
  * - `P4` drops `undefined` or `null` from a return type; a guard.
  */
