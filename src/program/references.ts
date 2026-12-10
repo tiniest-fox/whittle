@@ -51,7 +51,7 @@ const nameOf = (node: Node): Node | undefined => {
   return undefined
 }
 
-export const referencingFiles = (start: Node): ReadonlyArray<string> => {
+const referencingFiles = (start: Node): ReadonlyArray<string> => {
   const files = new Set<string>([start.getSourceFile().getFilePath()])
   const seen = new Set<Node>()
   let frontier: Array<Node> = [start]

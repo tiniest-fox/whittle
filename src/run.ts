@@ -19,7 +19,7 @@ import { deadBranchesIn } from "./program/dead-branches.ts"
 import { createBaseline, diagnosticsOf } from "./program/diagnostics.ts"
 import { textOf, withEdit } from "./program/edit.ts"
 import { createProject } from "./program/project.ts"
-import { createReach, referencingFiles } from "./program/references.ts"
+import { createReach } from "./program/references.ts"
 
 export type RunOptions = {
   readonly scope: Scope
@@ -64,7 +64,6 @@ export const run = (
       : generate(project, sourceFile, lines, {
           errorChannels: config.errorChannels ?? [],
           plugins: config.plugins ?? [],
-          referencingFiles,
         }).map((mutation) => withReach(sourceFile.getFilePath(), mutation, reach))
   })
   const cache = openCache(
@@ -100,7 +99,7 @@ export const run = (
       cache.set(key, verdict)
     }
     const result: Result = {
-      mutation: { ...reported, affects: reported.affects.length },
+      mutation: reported,
       verdict,
       cached: known !== undefined,
     }

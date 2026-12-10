@@ -71,21 +71,47 @@ slightly wrong options still works.
 
 ## Plugins
 
-A plugin adds a project's own transformations. It is handed each changed source file, a
-`touched(node)` test and `referencingFiles(node)`, and returns mutations: one text edit each,
-with the nodes whose references decide which files it can affect.
+A plugin adds a project's own transformations. It is handed the `project`, each changed
+`sourceFile` and a `touched(node)` test, and returns mutations: one text edit each, with the
+nodes whose `references` decide which files it can affect. That is the only way a plugin says
+what a mutation reaches; the core finds the references and checks the files they fall in.
 
 ```ts
-import type { Plugin } from "@tiniestfox/whittle"
+import type { Plugin, PluginMutation } from "@tiniestfox/whittle"
 
 export const mine: Plugin = {
   name: "mine",
-  mutations: ({ sourceFile, touched }) => [],
+  mutations: ({ sourceFile, touched }): Array<PluginMutation> => [],
 }
 ```
 
 `ts-morph`'s `Node`, `Project`, `SyntaxKind` and `ts` are exported, so a plugin uses the same
 copy as the core.
+
+## Running it from code
+
+```ts
+import { formatReport, loadConfig, run } from "@tiniestfox/whittle"
+
+const config = await loadConfig("whittle.config.ts")
+const { base, results } = run(config, { scope: { type: "change" }, cache: true })
+process.stdout.write(formatReport(results, base))
+```
+
+Each `Result` holds the `mutation`, its `verdict` and whether the verdict came from the cache.
+Its paths are relative to the config's root: `mutation.file` is the file edited, and
+`mutation.affects` lists every file the mutation can affect, the edited one among them.
+`--json` prints the same results.
+
+## What it exports
+
+One entry point, `@tiniestfox/whittle`, grouped by who uses it:
+
+| Surface | Exports                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| config  | `defineConfig`, `UserConfig`, `Config`, `ErrorChannel`                                                                         |
+| plugin  | `Plugin`, `PluginContext`, `PluginMutation`, `Mutation`, `MutationKind`, `Edit`, and ts-morph's `Node`, `Project`, …           |
+| engine  | `run`, `RunOptions`, `loadConfig`, `Scope`, `Result`, `Verdict`, `Outcome`, `FieldUse`, `Broken`, `DeadBranch`, `formatReport` |
 
 ## How a mutation is judged
 

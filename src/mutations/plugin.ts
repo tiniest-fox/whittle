@@ -8,11 +8,12 @@ export type PluginContext = {
   readonly sourceFile: SourceFile
   /** Whether the change touched a node: whether any of its lines is a changed line. */
   readonly touched: (node: Node) => boolean
-  /** The files a node's references fall in, the node's own among them. */
-  readonly referencingFiles: (node: Node) => ReadonlyArray<string>
 }
 
-/** A mutation without the files it affects, which the core works out from `references`. */
+/**
+ * A mutation without the files it affects, which the core works out from `references`: the
+ * only way a plugin says what a mutation reaches.
+ */
 export type PluginMutation = Omit<Mutation, "affects" | "file"> & {
   /** The nodes whose references decide which files the mutation can affect. */
   readonly references: ReadonlyArray<Node>

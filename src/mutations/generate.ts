@@ -18,8 +18,6 @@ export const generate = (
   options: {
     readonly errorChannels: ReadonlyArray<ErrorChannel>
     readonly plugins: ReadonlyArray<Plugin>
-    /** Handed to each plugin: the files a node's references fall in. */
-    readonly referencingFiles: (node: Node) => ReadonlyArray<string>
   },
 ): Array<PluginMutation> => {
   const touched = touches(lines)
@@ -29,9 +27,8 @@ export const generate = (
       .flatMap((target) => functionMutations(target, options.errorChannels)),
     ...objectTypesOf(sourceFile).filter(touched).flatMap(fieldMutations),
   ]
-  const { referencingFiles } = options
   const own = options.plugins.flatMap((plugin) =>
-    plugin.mutations({ project, sourceFile, touched, referencingFiles }),
+    plugin.mutations({ project, sourceFile, touched }),
   )
   return [...core, ...own]
 }

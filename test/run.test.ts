@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
-import { run } from "../src/index.ts"
+import { describe, expect, expectTypeOf, it } from "vitest"
+import { type PluginContext, run } from "../src/index.ts"
 import { fixture } from "./fixture.ts"
 
 const judge = (config: ReturnType<typeof fixture>, file = "src/lib.ts", cache = false) =>
@@ -154,5 +154,25 @@ describe("the cache", () => {
     )
     const third = find(judge(config, "src/lib.ts", true), "make name required")
     expect(third).toMatchObject({ cached: false, verdict: { outcome: "breaks-in-src" } })
+  })
+})
+
+describe("a result", () => {
+  it("lists the files its mutation affects, relative to the root, the edited one among them", () => {
+    const config = fixture({
+      "src/lib.ts": "export const greet = (name?: string): string => name ?? 'hi'\n",
+      "src/use.ts": "import { greet } from '#/lib.ts'\nexport const said = greet('Ada')\n",
+      "src/apart.ts": "export const apart = 1\n",
+    })
+    const { mutation } = find(judge(config), "make name required")
+    expect(mutation.file).toBe("src/lib.ts")
+    expect(mutation.affects).toEqual(["src/lib.ts", "src/use.ts"])
+    expect(JSON.parse(JSON.stringify(mutation)).affects).toEqual(["src/lib.ts", "src/use.ts"])
+  })
+})
+
+describe("the plugin contract", () => {
+  it("hands a plugin no way to find references of its own", () => {
+    expectTypeOf<keyof PluginContext>().toEqualTypeOf<"project" | "sourceFile" | "touched">()
   })
 })

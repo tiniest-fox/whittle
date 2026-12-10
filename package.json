@@ -1,6 +1,6 @@
 {
   "name": "@tiniestfox/whittle",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find TypeScript types wider than anything uses: narrow one type at a time, type-check, and report who complains.",
   "license": "MIT",
   "repository": {

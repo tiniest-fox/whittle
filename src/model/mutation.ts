@@ -22,9 +22,13 @@ export type Edit = {
   readonly text: string
 }
 
+/**
+ * Its paths are absolute while a run works on it, and relative to the root once a run hands it
+ * back in a `Result`.
+ */
 export type Mutation = {
   readonly kind: MutationKind
-  /** The file edited, an absolute path. */
+  /** The file edited. */
   readonly file: string
   /** The declaration narrowed: a function, a type or a schema, by name. */
   readonly target: string
@@ -39,7 +43,7 @@ export type Mutation = {
   readonly own: { readonly start: number; readonly end: number } | undefined
   /** Whether it removes a field, so its errors are told apart as read or written-only. */
   readonly removesField: boolean
-  /** Every file it can affect, absolute paths, the edited file among them. */
+  /** Every file it can affect, the edited file among them, sorted. */
   readonly affects: ReadonlyArray<string>
 }
 
