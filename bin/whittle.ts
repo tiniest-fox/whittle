@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * whittle [--config <file>] [--base <ref> | [--files] <file>... | --all] [--json] [--no-cache]
+ * whittle [--config <file>] [--base <ref> | [--files] <file>... | --all] [--jobs <n>] [--json]
+ *         [--no-cache]
  *
  * Narrows each type the change touched, one at a time, and reports who complains. It only
  * reports: it exits 0 whatever it finds, and 1 only when it cannot run, or when the flags
@@ -9,7 +10,7 @@
 import { parseArgs } from "node:util"
 import { formatReport, loadConfig, run, type Scope } from "../src/index.ts"
 
-const usage = `whittle [--config <file>] [--base <ref> | [--files] <file>... | --all] [--json] [--no-cache]
+const usage = `whittle [--config <file>] [--base <ref> | [--files] <file>... | --all] [--jobs <n>] [--json] [--no-cache]
 
   --config    the config module, default whittle.config.ts
   --base      measure the change from the merge-base with this ref; default the config's base,
@@ -17,6 +18,8 @@ const usage = `whittle [--config <file>] [--base <ref> | [--files] <file>... | -
   <file>...   mutate every declaration in these files, not only what changed
   --files     optional before the files; say it to make the choice explicit
   --all       mutate every declaration in the program; slow
+  --jobs      how many workers may check at once; 1 checks in one thread. Default: one per
+              core, fewer when free memory is short. A run with few mutations uses none
   --json      print one JSON object instead of the report
   --no-cache  judge every mutation again and keep no verdict
 
@@ -32,6 +35,7 @@ const { values, positionals } = parseArgs({
     all: { type: "boolean", default: false },
     json: { type: "boolean", default: false },
     "no-cache": { type: "boolean", default: false },
+    jobs: { type: "string" },
     help: { type: "boolean", default: false },
   },
 })
@@ -62,12 +66,19 @@ if (typeof scope === "string") {
   process.exit(1)
 }
 
+const jobs = values.jobs === undefined ? undefined : Number(values.jobs)
+if (jobs !== undefined && !(Number.isInteger(jobs) && jobs >= 1)) {
+  process.stderr.write(`whittle: --jobs needs a whole number of 1 or more\n`)
+  process.exit(1)
+}
+
 try {
   const config = await loadConfig(values.config)
   const started = Date.now()
-  const { base, results } = run(config, {
+  const { base, results } = await run(config, {
     scope,
     cache: !values["no-cache"],
+    ...(jobs === undefined ? {} : { jobs }),
     onResult: (result, done, total) => {
       process.stderr.write(
         `\r${done}/${total} ${result.cached ? "cached" : "checked"} ${result.mutation.target}`

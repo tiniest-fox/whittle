@@ -3,6 +3,8 @@
   "entry": [
     "bin/whittle.ts",
     "src/index.ts",
+    // Loaded by path, as each check worker's entry.
+    "src/check-worker.ts",
     "test/**/*.test.ts",
     "corpus/bench.ts",
     "corpus/generate.ts",

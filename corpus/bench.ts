@@ -269,8 +269,7 @@ const runJob = async (job: Job): Promise<void> => {
         ? { type: "all" }
         : { type: "change", base: "main" }
   const started = performance.now()
-  // `run` may hand back its results or a promise of them; awaiting either works.
-  const { results } = await Promise.resolve(run(config, { scope, cache: job.cache }))
+  const { results } = await run(config, { scope, cache: job.cache })
   const seconds = (performance.now() - started) / 1000
   process.send?.(
     {

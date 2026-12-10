@@ -54,7 +54,7 @@ describe("the corpus", () => {
 
   it("gives the recorded verdicts", { timeout: 300_000 }, async () => {
     const config = await corpusConfig()
-    const { results } = run(config, { scope: corpusScope(config), cache: false })
+    const { results } = await run(config, { scope: corpusScope(config), cache: false })
     await expect(recorded(results, config.root)).toMatchFileSnapshot("./corpus.golden.json")
   })
 
@@ -67,7 +67,7 @@ describe("the corpus", () => {
     const { root, main } = changedCopy(config.root)
     try {
       // No base is named, so the run falls back from `origin/main`, which is missing, to `main`.
-      const { base, results } = run(
+      const { base, results } = await run(
         { ...config, root },
         { scope: { type: "change" }, cache: false },
       )

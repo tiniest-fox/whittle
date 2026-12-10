@@ -116,8 +116,8 @@ whittle exports `ts-morph`'s `Node`, `Project`, `SyntaxKind` and `ts`, so a plug
 A survivor is a lead to check, not a proof.
 
 - whittle type-checks only the files that reference the narrowed declaration, and up to three declarations out. An error in a file that reaches the type by another path, such as a plain structural assignment, is missed, and the mutation reads as surviving.
-- A verdict is cached under the mutation's edit and the text of every file it can affect. A change to any other file does not judge it again; run `--no-cache` to judge everything again.
-- Each check costs one to three seconds on a workspace of about 1,600 files.
+- A verdict is cached under the mutation's edit and the text of every file that imports the edited file, directly or through others. Only those files can reference what it narrows; a change to any other file does not judge it again. Run `--no-cache` to judge everything again.
+- On a workspace of about 1,600 files, a change to a little-used type takes about two seconds, and a change to a type used everywhere takes one to two seconds once its verdicts are cached. A large run checks in parallel, one worker per core; `--jobs` sets how many.
 
 ## Options, A to Z
 
@@ -126,5 +126,6 @@ A survivor is a lead to check, not a proof.
 - `--config <file>`: The config module. Default: `whittle.config.ts`.
 - `--files <file>...`: Mutate every declaration in these files, not only what changed.
 - `--help`: Print the usage and exit.
+- `--jobs <n>`: How many workers may check mutations at once; 1 checks them all in one thread. Default: one per core, fewer when free memory is short. A run with few mutations to check starts none.
 - `--json`: Print one JSON object instead of the report.
 - `--no-cache`: Judge every mutation again, and keep no verdict.

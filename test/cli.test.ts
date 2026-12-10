@@ -42,6 +42,8 @@ describe("the CLI's scope", () => {
     [["--all", "--base", "main"], "--all and --base"],
     [["--all", "--files"], "--all and --files"],
     [["--files"], "--files needs at least one file"],
+    [["--jobs", "0"], "--jobs needs a whole number of 1 or more"],
+    [["--jobs", "two"], "--jobs needs a whole number of 1 or more"],
   ])(
     "exits 1 for %j, naming the conflict",
     (args, message) => {
