@@ -3,7 +3,8 @@
  * committed or not, and every line of a file git does not track yet.
  */
 import { spawnSync } from "node:child_process"
-import { resolve } from "node:path"
+import { realpathSync } from "node:fs"
+import { relative, resolve } from "node:path"
 import type { Changed, LineRange } from "../model/change.ts"
 
 const git = (root: string, ...args: ReadonlyArray<string>): string | undefined => {
@@ -44,15 +45,46 @@ export const parseDiff = (root: string, diff: string): Map<string, Array<LineRan
   return changed
 }
 
+/**
+ * Options that pin every part of `git diff`'s output `parseDiff` reads, so the user's config
+ * cannot change it: `diff.noprefix` and `diff.mnemonicPrefix` the `b/` it strips,
+ * `diff.relative` which files are named and from where, `diff.interHunkContext` whether
+ * unchanged lines between hunks are reported, `diff.algorithm` and `diff.indentHeuristic` which
+ * lines a hunk claims, and a textconv driver what the lines are. `core.quotePath` is set apart,
+ * on the command, so a non-ASCII name is printed as it is.
+ */
+const diffOptions = [
+  "--unified=0",
+  "--inter-hunk-context=0",
+  "--src-prefix=a/",
+  "--dst-prefix=b/",
+  "--no-relative",
+  "--diff-algorithm=myers",
+  "--indent-heuristic",
+  "--no-color",
+  "--no-ext-diff",
+  "--no-textconv",
+] as const
+
 export const changedSince = (root: string, base: string): Changed => {
-  const diff = git(root, "diff", "--unified=0", "--no-color", "--no-ext-diff", base, "--")
+  const diff = git(root, "-c", "core.quotePath=false", "diff", ...diffOptions, base, "--")
   if (diff === undefined) {
     throw new Error(`git diff against ${base} failed`)
   }
-  // `git diff` names files from the top of the repository, `ls-files` from where it runs.
-  const top = git(root, "rev-parse", "--show-toplevel")?.trim() ?? root
-  const changed: Map<string, ReadonlyArray<LineRange> | "all"> = parseDiff(top, diff)
-  for (const name of (git(root, "ls-files", "--others", "--exclude-standard") ?? "").split("\n")) {
+  // `git diff` names files from the top of the repository, which git reports with every symlink
+  // resolved; `root` may be reached through one, and the program names files as `root` does.
+  const top = realpathSync(git(root, "rev-parse", "--show-toplevel")?.trim() ?? root)
+  const realRoot = realpathSync(root)
+  const changed = new Map<string, ReadonlyArray<LineRange> | "all">(
+    [...parseDiff(top, diff)].map(([file, lines]) => [
+      resolve(root, relative(realRoot, file)),
+      lines,
+    ]),
+  )
+  // `ls-files` names files from where it runs, `root`; `-z` leaves them unquoted.
+  for (const name of (git(root, "ls-files", "-z", "--others", "--exclude-standard") ?? "").split(
+    "\0",
+  )) {
     if (name !== "") {
       changed.set(resolve(root, name), "all")
     }
