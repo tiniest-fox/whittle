@@ -6,7 +6,8 @@ a verdict is reached; read it before changing a transformation.
 ## Before you finish
 
 **`pnpm verify` must pass with zero warnings.** It runs fmt:check, tsc, oxlint, knip, the
-tests and the build.
+tests and the build. Under Orkestra, the `verify` check (`.orkestra/checks/verify.sh`) runs
+it after every step that changes files.
 
 ## How it is laid out
 
