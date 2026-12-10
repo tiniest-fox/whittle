@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { describe, expect, it } from "vitest"
@@ -34,4 +34,25 @@ describe("the CLI's scope", () => {
     expect(bare).toEqual(cli(root, ["--files", "src/lib.ts"]))
     expect(JSON.stringify(bare)).not.toContain("shout")
   }, 60_000)
+
+  it.each([
+    [["--all", "src/lib.ts"], "--all and file arguments"],
+    [["--all", "--files", "src/lib.ts"], "--all and file arguments"],
+    [["--base", "main", "src/lib.ts"], "--base and file arguments"],
+    [["--all", "--base", "main"], "--all and --base"],
+    [["--all", "--files"], "--all and --files"],
+    [["--files"], "--files needs at least one file"],
+  ])(
+    "exits 1 for %j, naming the conflict",
+    (args, message) => {
+      const ran = spawnSync(process.execPath, [bin, "--json", "--no-cache", ...args], {
+        cwd: root,
+        encoding: "utf8",
+      })
+      expect(ran.status).toBe(1)
+      expect(ran.stderr).toContain(`whittle: ${message}`)
+      expect(ran.stdout).toBe("")
+    },
+    60_000,
+  )
 })

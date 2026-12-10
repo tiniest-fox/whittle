@@ -27,6 +27,9 @@ whittle --json                        # one JSON object, not the report
 whittle --no-cache                    # judge everything again
 ```
 
+`--base`, file arguments and `--all` each choose what to mutate. Given together, or `--files` with
+no file after it, whittle names the conflict and exits 1 rather than letting one win.
+
 A change is every line added or edited since the merge-base with the base branch, committed or
 not, and every line of a file git does not track yet. A declaration is mutated when any of its
 lines changed. Test files are checked, never mutated.
