@@ -2,7 +2,7 @@
  * The report a person reads: what each narrowing broke, by file and declaration, with survivors
  * and dead branches first since they are the findings.
  */
-import type { Result } from "./run.ts"
+import type { Result } from "../model/result.ts"
 
 const outcomeText = {
   "breaks-in-src": "breaks in src",

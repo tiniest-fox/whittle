@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { resolveSubpathImport } from "../src/project.ts"
+import { resolveSubpathImport } from "../src/program/project.ts"
 import { fixture } from "./fixture.ts"
 
 describe("resolveSubpathImport", () => {

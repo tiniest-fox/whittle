@@ -5,7 +5,27 @@
 import { existsSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
-import type { Config } from "./types.ts"
+import type { ErrorChannel } from "../model/mutation.ts"
+import type { Plugin } from "../mutations/plugin.ts"
+
+export type Config = {
+  /** The project root, an absolute path; globs and the cache are relative to it. */
+  readonly root: string
+  /** The tsconfig whose compiler options the program takes, relative to `root`. */
+  readonly tsconfig: string
+  /** Compiler options laid over the tsconfig's, as tsconfig JSON. */
+  readonly compilerOptions?: Readonly<Record<string, unknown>>
+  /** The files in the program, globs relative to `root`. */
+  readonly include: ReadonlyArray<string>
+  /** Files that are tests, globs relative to `root`. A test is checked but never mutated. */
+  readonly tests: ReadonlyArray<string>
+  readonly errorChannels?: ReadonlyArray<ErrorChannel>
+  readonly plugins?: ReadonlyArray<Plugin>
+  /** Where verdicts are cached, relative to `root`. */
+  readonly cache?: string
+  /** The branch a change is measured from, by merge-base. */
+  readonly base?: string
+}
 
 /** What a config module exports: a `Config` whose `root` may be left out or relative. */
 export type UserConfig = Omit<Config, "root"> & { readonly root?: string }

@@ -3,17 +3,10 @@
  * P4 on its return type.
  */
 import { Node, type ParameterDeclaration, type TypeNode } from "ts-morph"
-import {
-  discriminantOf,
-  literalText,
-  membersOf,
-  type Nullish,
-  nullishesOf,
-  nullishOf,
-  withoutMembers,
-  withoutNullish,
-} from "../type-text.ts"
-import type { Edit, ErrorChannel, MutationKind, PluginMutation } from "../types.ts"
+import type { Edit, ErrorChannel, MutationKind } from "../model/mutation.ts"
+import { nullableNarrowings } from "./nullable.ts"
+import type { PluginMutation } from "./plugin.ts"
+import { discriminantOf, literalText, membersOf, nullishOf, withoutMembers } from "./type-text.ts"
 
 /** A function the core narrows: its name, the node holding its signature and whether it is exported. */
 export type FunctionTarget = {
@@ -55,26 +48,9 @@ const optionalParameters = (target: FunctionTarget): Array<PluginMutation> =>
     if (typeNode === undefined || parameter.hasInitializer()) {
       return []
     }
-    const nameNode = parameter.getNameNode()
-    const name = nameNode.getText()
-    const nullishes = nullishesOf(typeNode)
-    // The edit runs from the end of the name to the end of the type, `?` and colon included.
-    const edit = (leaveOut: Nullish, optional: string): Edit => ({
-      start: nameNode.getEnd(),
-      end: typeNode.getEnd(),
-      text: `${optional}: ${withoutNullish(typeNode, leaveOut)}`,
-    })
-    const optional = parameter.hasQuestionToken()
-    const mutations: Array<PluginMutation> = []
-    if (optional || nullishes.includes("undefined")) {
-      const label = optional ? `make ${name} required` : `drop undefined from ${name}`
-      mutations.push(mutationOf(target, "P1", label, edit("undefined", ""), "own"))
-    }
-    if (nullishes.includes("null")) {
-      const label = `drop null from ${name}`
-      mutations.push(mutationOf(target, "P1", label, edit("null", optional ? "?" : ""), "own"))
-    }
-    return mutations
+    return nullableNarrowings(parameter.getNameNode(), typeNode, parameter.hasQuestionToken()).map(
+      ({ label, edit }) => mutationOf(target, "P1", label, edit, "own"),
+    )
   })
 
 /** The text that leaves one member out of a named union, by its literal or its discriminant. */

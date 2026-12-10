@@ -4,15 +4,8 @@
  * narrowing exposed. It covers optional chaining, `??` and `??=`, comparisons with `null` or
  * `undefined`, and `typeof x === "undefined"`; truthiness is left out as too noisy.
  */
-import { Node, SyntaxKind, ts, type SourceFile, type Type } from "ts-morph"
-
-export type DeadBranch = {
-  readonly file: string
-  readonly line: number
-  /** The condition, as written. */
-  readonly text: string
-  readonly reason: string
-}
+import { Node, type Project, SyntaxKind, ts, type SourceFile, type Type } from "ts-morph"
+import type { DeadBranch } from "../model/verdict.ts"
 
 /** Whether a type could hold `null` or `undefined`, or says too little to tell. */
 const nullishFlags =
@@ -105,7 +98,7 @@ const reasonOf = (node: Node): string | undefined => {
 }
 
 /** Every unnecessary condition in a file, or in the part of it from `start` to `end`. */
-export const deadBranches = (
+const deadBranches = (
   sourceFile: SourceFile,
   range?: { readonly start: number; readonly end: number },
 ): Array<DeadBranch> => {
@@ -126,4 +119,10 @@ export const deadBranches = (
     }
   })
   return found
+}
+
+/** Every unnecessary condition in a file of the program; none when the program lacks it. */
+export const deadBranchesIn = (project: Project, file: string): Array<DeadBranch> => {
+  const sourceFile = project.getSourceFile(file)
+  return sourceFile === undefined ? [] : deadBranches(sourceFile)
 }

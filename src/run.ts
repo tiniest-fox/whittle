@@ -1,29 +1,25 @@
 /**
- * One run: find what the change touched, generate its mutations, take each verdict from the
- * cache or by checking it, and hand back every result. It never decides pass or fail.
+ * One run, and the only module that wires the layers together: find what the change touched,
+ * generate its mutations, take each verdict from the cache or by checking it, and hand back
+ * every result. It never decides pass or fail.
  */
 import { matchesGlob, relative, resolve } from "node:path"
-import { keyOf, openCache } from "./cache.ts"
-import { type Changed, changedSince, findBase } from "./changed.ts"
-import { type Baseline, check, type Verdict } from "./check.ts"
-import { generate } from "./mutations/generate.ts"
-import { createProject } from "./project.ts"
-import type { Config, Mutation } from "./types.ts"
-
-/** Which declarations to mutate: those a change touched, whole files, or every file. */
-export type Scope =
-  | { readonly type: "change"; readonly base?: string }
-  | { readonly type: "files"; readonly files: ReadonlyArray<string> }
-  | { readonly type: "all" }
-
-export type Result = {
-  readonly mutation: Omit<Mutation, "affects" | "file"> & {
-    readonly file: string
-    readonly affects: number
-  }
-  readonly verdict: Verdict
-  readonly cached: boolean
-}
+import { judge } from "./judge/verdict.ts"
+import { keyOf } from "./judge/cache-key.ts"
+import { openCache } from "./io/cache.ts"
+import { changedSince, findBase } from "./io/changed.ts"
+import type { Config } from "./io/config.ts"
+import type { Changed, Scope } from "./model/change.ts"
+import type { Mutation } from "./model/mutation.ts"
+import { relativeMutation, relativeVerdict } from "./model/paths.ts"
+import type { Result } from "./model/result.ts"
+import type { Verdict } from "./model/verdict.ts"
+import { generate, withReach } from "./mutations/generate.ts"
+import { deadBranchesIn } from "./program/dead-branches.ts"
+import { createBaseline, diagnosticsOf } from "./program/diagnostics.ts"
+import { textOf, withEdit } from "./program/edit.ts"
+import { createProject } from "./program/project.ts"
+import { createReach, referencingFiles } from "./program/references.ts"
 
 export type RunOptions = {
   readonly scope: Scope
@@ -31,13 +27,6 @@ export type RunOptions = {
   /** Called once per mutation as it is judged, for progress. */
   readonly onResult?: (result: Result, done: number, total: number) => void
 }
-
-/** A verdict with every path made relative to the root, as it is cached and reported. */
-const relativeVerdict = (root: string, verdict: Verdict): Verdict => ({
-  ...verdict,
-  broken: verdict.broken.map((error) => ({ ...error, file: relative(root, error.file) })),
-  deadBranches: verdict.deadBranches.map((dead) => ({ ...dead, file: relative(root, dead.file) })),
-})
 
 export const run = (
   config: Config,
@@ -67,6 +56,7 @@ export const run = (
             : project.getSourceFiles().map((file) => file.getFilePath())
           ).map((file) => [file, "all"] as const),
         )
+  const reach = createReach()
   const mutations = [...changed].flatMap(([file, lines]) => {
     const sourceFile = project.getSourceFile(file)
     return sourceFile === undefined || isTest(file) || sourceFile.isDeclarationFile()
@@ -74,27 +64,43 @@ export const run = (
       : generate(project, sourceFile, lines, {
           errorChannels: config.errorChannels ?? [],
           plugins: config.plugins ?? [],
-        })
+          referencingFiles,
+        }).map((mutation) => withReach(sourceFile.getFilePath(), mutation, reach))
   })
   const cache = openCache(
     options.cache ? resolve(config.root, config.cache ?? ".whittle/cache.json") : undefined,
   )
-  const baseline: Baseline = new Map()
+  const baseline = createBaseline(project)
+  /** Judge a mutation against the baseline, taken before its edit is applied. */
+  const check = (mutation: Mutation): Verdict => {
+    for (const file of mutation.affects) {
+      baseline(file)
+    }
+    return withEdit(project, mutation.file, mutation.edit, () =>
+      judge(mutation, {
+        isTest,
+        errors: (file) => ({ before: baseline(file).errors, after: diagnosticsOf(project, file) }),
+        deadBranches: (file) => ({
+          before: baseline(file).dead,
+          after: deadBranchesIn(project, file),
+        }),
+      }),
+    )
+  }
   const results: Array<Result> = []
   for (const mutation of mutations) {
-    const key = keyOf(project, config.root, mutation)
+    const reported = relativeMutation(config.root, mutation)
+    const key = keyOf(
+      reported,
+      mutation.affects.map((file) => textOf(project, file)),
+    )
     const known = cache.get(key)
-    const verdict =
-      known ?? relativeVerdict(config.root, check(project, mutation, isTest, baseline))
+    const verdict = known ?? relativeVerdict(config.root, check(mutation))
     if (known === undefined) {
       cache.set(key, verdict)
     }
     const result: Result = {
-      mutation: {
-        ...mutation,
-        file: relative(config.root, mutation.file),
-        affects: mutation.affects.length,
-      },
+      mutation: { ...reported, affects: reported.affects.length },
       verdict,
       cached: known !== undefined,
     }

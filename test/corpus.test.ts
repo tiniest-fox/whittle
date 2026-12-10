@@ -15,7 +15,7 @@ import { describe, expect, it, vi } from "vitest"
 import { changedCopy, neutralGit } from "../corpus/change.ts"
 import { corpusConfig, corpusScope, handWritten } from "../corpus/corpus.ts"
 import { featureNames, generated } from "../corpus/generate.ts"
-import { type Result, run } from "../src/run.ts"
+import { type Result, run } from "../src/index.ts"
 
 /** Results as they are recorded: sorted, without `cached`, and with no absolute path. */
 const recorded = (results: ReadonlyArray<Result>, root: string): string => {

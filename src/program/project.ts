@@ -8,7 +8,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { Project, ts } from "ts-morph"
-import type { Config } from "./types.ts"
 
 /** The entries of an `imports` map whose target is a plain string; conditions are left out. */
 const stringsOf = (value: unknown): Readonly<Record<string, string>> =>
@@ -86,7 +85,16 @@ const extensionOf = (path: string): ts.Extension =>
         ? ts.Extension.Js
         : ts.Extension.Ts
 
-export const createProject = (config: Config): Project => {
+/** What the program is built from: a config's root, tsconfig, compiler options and files. */
+export type ProgramOptions = {
+  /** An absolute path; the others are relative to it. */
+  readonly root: string
+  readonly tsconfig: string
+  readonly compilerOptions?: Readonly<Record<string, unknown>>
+  readonly include: ReadonlyArray<string>
+}
+
+export const createProject = (config: ProgramOptions): Project => {
   const project = new Project({
     tsConfigFilePath: resolve(config.root, config.tsconfig),
     skipAddingFilesFromTsConfig: true,

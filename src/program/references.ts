@@ -75,3 +75,13 @@ export const referencingFiles = (start: Node): ReadonlyArray<string> => {
   }
   return [...files]
 }
+
+/** `referencingFiles`, worked out once per node for a run. */
+export const createReach = (): ((node: Node) => ReadonlyArray<string>) => {
+  const known = new Map<Node, ReadonlyArray<string>>()
+  return (node) => {
+    const found = known.get(node) ?? referencingFiles(node)
+    known.set(node, found)
+    return found
+  }
+}

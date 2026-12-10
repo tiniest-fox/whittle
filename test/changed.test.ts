@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { parseDiff } from "../src/changed.ts"
+import { parseDiff } from "../src/io/changed.ts"
 
 describe("parseDiff", () => {
   it("reads each file's added lines from a zero-context diff, and skips deletions", () => {

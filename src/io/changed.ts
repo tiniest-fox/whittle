@@ -4,12 +4,7 @@
  */
 import { spawnSync } from "node:child_process"
 import { resolve } from "node:path"
-
-/** Lines of one file a change touched, `start` to `end` inclusive, from 1. */
-export type LineRange = { readonly start: number; readonly end: number }
-
-/** Each touched file, an absolute path, with its touched lines; `"all"` for a new file. */
-export type Changed = ReadonlyMap<string, ReadonlyArray<LineRange> | "all">
+import type { Changed, LineRange } from "../model/change.ts"
 
 const git = (root: string, ...args: ReadonlyArray<string>): string | undefined => {
   const ran = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })

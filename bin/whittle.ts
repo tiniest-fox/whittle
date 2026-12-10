@@ -6,9 +6,7 @@
  * reports: it exits 0 whatever it finds, and 1 only when it cannot run.
  */
 import { parseArgs } from "node:util"
-import { loadConfig } from "../src/config.ts"
-import { formatReport } from "../src/report.ts"
-import { run, type Scope } from "../src/run.ts"
+import { formatReport, loadConfig, run, type Scope } from "../src/index.ts"
 
 const usage = `whittle [--config <file>] [--base <ref> | --files <file>... | --all] [--json] [--no-cache]
 

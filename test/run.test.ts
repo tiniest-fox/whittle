@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { run } from "../src/run.ts"
+import { run } from "../src/index.ts"
 import { fixture } from "./fixture.ts"
 
 const judge = (config: ReturnType<typeof fixture>, file = "src/lib.ts", cache = false) =>

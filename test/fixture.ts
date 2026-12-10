@@ -2,7 +2,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import type { Config } from "../src/types.ts"
+import type { Config } from "../src/index.ts"
 
 const tsconfig = {
   compilerOptions: {
