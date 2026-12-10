@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .plate { fill: #3f9a4e; }
+    @media (prefers-color-scheme: dark) { .plate { fill: #7fcf8a; } }
+  </style>
+  <rect class="plate" width="32" height="32" rx="7" />
+  <g stroke="#000" stroke-width="3.5" stroke-linecap="round" fill="none">
+    <path d="M7 9.5H25" opacity="0.45" />
+    <path d="M7 16H19.5" />
+    <path d="M7 22.5H14" />
+  </g>
+</svg>

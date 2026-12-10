@@ -1,0 +1,130 @@
+# whittle
+
+> whittle finds TypeScript types wider than anything uses.
+
+It narrows one type at a time, type-checks the files that narrowing can affect, and reports who complains. It only reports: it exits 0 whatever it finds, and 1 only when it cannot run.
+
+- GitHub: https://github.com/tiniest-fox/whittle
+- npm: https://www.npmjs.com/package/@tiniestfox/whittle
+- README: https://github.com/tiniest-fox/whittle#readme
+- llms.txt: https://whittle.tiniestfox.com/llms.txt
+
+Tasks: 1. Run it · 2. Read the report · 3. Configure a project · 4. Know what it narrows · 5. Write a plugin · 6. Know when it can be wrong. Every option, A to Z, is at the end.
+
+## Glossary
+
+- change: Every line added or edited since the merge-base with the base branch, committed or not, and every line of a file git does not track yet.
+- mutation: One text edit that narrows one type in one declaration.
+- verdict: What a mutation broke: a source file, only tests, or nothing. A mutation that breaks nothing survives.
+- dead branch: A check on `null` or `undefined` that a surviving mutation makes impossible.
+- baseline: The unmutated program's own errors in a file. Only an error that is not in the baseline counts.
+- plugin: A project's own transformations, beside the core's.
+
+## 1. Run it
+
+Install it, write a config, and run it over what your branch changed.
+
+```bash
+# Node 24 or later
+pnpm add -D @tiniestfox/whittle
+whittle
+```
+
+With no options, whittle reads `whittle.config.ts` and mutates each declaration the change touched. Test files are checked, never mutated.
+
+```bash
+whittle --base origin/release      # measured from another branch
+whittle --files src/a.ts src/b.ts  # every declaration in these files
+whittle --all                      # every declaration; slow
+```
+
+## 2. Read the report
+
+Find the survivors and dead branches first: they are the findings.
+
+```
+src/orders.ts
+  P1 placeOrder: make note required — survives
+       dead: src/orders.ts:18 note ?? "" — `??` on a value never null or undefined
+  P2 placeOrder: drop "draft" from status — breaks only in tests
+       e.g. test/orders.test.ts:42 TS2345
+  E  Order: remove legacyId — breaks in src, field read
+       e.g. src/export.ts:9 TS2339 (+2 more)
+```
+
+- A source file breaks: something really sends the case the type allows.
+- Only tests break: nothing but a test sends it.
+- Nothing breaks: the type is wider than anything uses. A `dead:` line names a check the narrowing makes impossible.
+
+`--json` prints one JSON object instead, for a script to read.
+
+## 3. Configure a project
+
+Export a config from a TypeScript module, as `config` or as its default.
+
+```ts
+import { defineConfig } from "@tiniestfox/whittle"
+
+export default defineConfig({
+  tsconfig: "tsconfig.json",
+  include: ["src/**/*.ts", "test/**/*.ts"],
+  tests: ["test/**"],
+})
+```
+
+`tsconfig`, `include` and `tests` are required. The rest are optional:
+
+- `root`: The project root, relative to the config's folder. Default: that folder.
+- `compilerOptions`: Compiler options laid over the tsconfig's.
+- `errorChannels`: The generic types whose argument holds errors, for `B`: `[{ type: "Result", argument: 1 }]`.
+- `plugins`: A project's own transformations.
+- `cache`: Where verdicts are kept. Default: `.whittle/cache.json`.
+- `base`: The branch a change is measured from. Default: `origin/main`, then `main`.
+
+## 4. Know what it narrows
+
+Each mutation is one of six kinds, named in the report.
+
+- `P1`: Drops `?` with `undefined`, or `null`, from a parameter or a field.
+- `P2`: Drops one member of a parameter's union, on exported functions only.
+- `E`: Removes a field. Its errors are split into read, written-only, or other.
+- `B`: Drops one error from a return type's error channel. A guard.
+- `P4`: Drops `undefined` or `null` from a return type. A guard.
+- `F`: A plugin's own narrowing. The core makes none.
+
+A parameter with a default value is left alone, and a union of more than 12 members is not split.
+
+## 5. Write a plugin
+
+Add a project's own transformations without changing whittle.
+
+```ts
+import type { Plugin } from "@tiniestfox/whittle"
+
+export const mine: Plugin = {
+  name: "mine",
+  mutations: ({ sourceFile, touched }) => [],
+}
+```
+
+A plugin is handed each changed source file, a `touched(node)` test and `referencingFiles(node)`. It returns mutations: one text edit each, with the nodes whose references decide which files the mutation can affect.
+
+whittle exports `ts-morph`'s `Node`, `Project`, `SyntaxKind` and `ts`, so a plugin reads the same nodes as the core.
+
+## 6. Know when it can be wrong
+
+A survivor is a lead to check, not a proof.
+
+- whittle type-checks only the files that reference the narrowed declaration, and up to three declarations out. An error in a file that reaches the type by another path, such as a plain structural assignment, is missed, and the mutation reads as surviving.
+- A verdict is cached under the mutation's edit and the text of every file it can affect. A change to any other file does not judge it again; run `--no-cache` to judge everything again.
+- Each check costs one to three seconds on a workspace of about 1,600 files.
+
+## Options, A to Z
+
+- `--all`: Mutate every declaration in the program. Slow.
+- `--base <ref>`: Measure the change from the merge-base with this ref. Default: the config's `base`, then `origin/main`, then `main`.
+- `--config <file>`: The config module. Default: `whittle.config.ts`.
+- `--files <file>...`: Mutate every declaration in these files, not only what changed.
+- `--help`: Print the usage and exit.
+- `--json`: Print one JSON object instead of the report.
+- `--no-cache`: Judge every mutation again, and keep no verdict.

@@ -107,3 +107,18 @@ Each check costs one to three seconds on a workspace of about 1,600 files.
 A verdict is keyed by a hash of the mutation's edit and the text of every file it can affect,
 paths relative to the root, so it is reused only while none of them has changed. It is kept in
 `cache`, at most the 20,000 most recently used.
+
+## Site
+
+`site/` is the one-page site at https://whittle.tiniestfox.com, modelled on skore's: a reference
+to using whittle, organized by task, in plain HTML and CSS, with no build step. It serves the
+same content as plain text at `/llms.txt`. `site/index.html` and `site/llms.txt` are both
+written by hand and say the same things in the same order, so a change to one is made to the
+other.
+
+`site/Dockerfile` serves it with nginx. It builds from the repository root, so `.git` is in the
+context, and writes the commit it was built from to `/health` as `{"commit":"<sha>"}`.
+
+```bash
+docker build -f site/Dockerfile -t whittle-site . && docker run --rm -p 8080:80 whittle-site
+```

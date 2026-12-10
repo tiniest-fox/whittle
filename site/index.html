@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>whittle — find TypeScript types wider than anything uses</title>
+    <meta
+      name="description"
+      content="whittle narrows one TypeScript type at a time, type-checks, and reports who complains."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" href="llms.txt" type="text/plain" title="llms.txt" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- This page and llms.txt say the same things in the same order. Change both together. -->
+    <div class="shell">
+      <nav class="navcol" aria-label="Tasks">
+        <ol class="index">
+          <li><a href="#glossary">Glossary</a></li>
+          <li>
+            <a href="#run"><span class="num">1</span>Run it</a>
+          </li>
+          <li>
+            <a href="#report"><span class="num">2</span>Read the report</a>
+          </li>
+          <li>
+            <a href="#config"><span class="num">3</span>Configure a project</a>
+          </li>
+          <li>
+            <a href="#kinds"><span class="num">4</span>Know what it narrows</a>
+          </li>
+          <li>
+            <a href="#plugins"><span class="num">5</span>Write a plugin</a>
+          </li>
+          <li>
+            <a href="#limits"><span class="num">6</span>Know when it can be wrong</a>
+          </li>
+          <li><a href="#options">Options, A to Z</a></li>
+        </ol>
+      </nav>
+      <main>
+        <header>
+          <div class="brand">
+            <svg class="mark" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="7" fill="#7fcf8a" />
+              <g stroke="#000" stroke-width="3.5" stroke-linecap="round" fill="none">
+                <path d="M7 9.5H25" opacity="0.45" />
+                <path d="M7 16H19.5" />
+                <path d="M7 22.5H14" />
+              </g>
+            </svg>
+            <h1>whittle</h1>
+          </div>
+          <p class="pitch">whittle finds TypeScript types wider than anything uses.</p>
+          <p>
+            It narrows one type at a time, type-checks the files that narrowing can affect, and
+            reports who complains. It only reports: it exits 0 whatever it finds, and 1 only when it
+            cannot run.
+          </p>
+          <nav class="links" aria-label="Links">
+            <a href="https://github.com/tiniest-fox/whittle">GitHub</a
+            ><a href="https://www.npmjs.com/package/@tiniestfox/whittle">npm</a
+            ><a href="https://github.com/tiniest-fox/whittle#readme">README</a
+            ><a href="/llms.txt">llms.txt</a>
+          </nav>
+          <details class="phoneindex">
+            <summary>Tasks</summary>
+            <ol class="index">
+              <li><a href="#glossary">Glossary</a></li>
+              <li>
+                <a href="#run"><span class="num">1</span>Run it</a>
+              </li>
+              <li>
+                <a href="#report"><span class="num">2</span>Read the report</a>
+              </li>
+              <li>
+                <a href="#config"><span class="num">3</span>Configure a project</a>
+              </li>
+              <li>
+                <a href="#kinds"><span class="num">4</span>Know what it narrows</a>
+              </li>
+              <li>
+                <a href="#plugins"><span class="num">5</span>Write a plugin</a>
+              </li>
+              <li>
+                <a href="#limits"><span class="num">6</span>Know when it can be wrong</a>
+              </li>
+              <li><a href="#options">Options, A to Z</a></li>
+            </ol>
+          </details>
+        </header>
+
+        <section id="glossary">
+          <h2>Glossary</h2>
+          <dl class="gloss">
+            <div>
+              <dt>change</dt>
+              <dd>
+                Every line added or edited since the merge-base with the base branch, committed or
+                not, and every line of a file git does not track yet.
+              </dd>
+            </div>
+            <div>
+              <dt>mutation</dt>
+              <dd>One text edit that narrows one type in one declaration.</dd>
+            </div>
+            <div>
+              <dt>verdict</dt>
+              <dd>
+                What a mutation broke: a source file, only tests, or nothing. A mutation that breaks
+                nothing survives.
+              </dd>
+            </div>
+            <div>
+              <dt>dead branch</dt>
+              <dd>
+                A check on <code>null</code> or <code>undefined</code> that a surviving mutation
+                makes impossible.
+              </dd>
+            </div>
+            <div>
+              <dt>baseline</dt>
+              <dd>
+                The unmutated program's own errors in a file. Only an error that is not in the
+                baseline counts.
+              </dd>
+            </div>
+            <div>
+              <dt>plugin</dt>
+              <dd>A project's own transformations, beside the core's.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="run">
+          <h2><span class="num">1</span>Run it</h2>
+          <p class="goal">Install it, write a config, and run it over what your branch changed.</p>
+          <pre class="term"><span class="cm"># Node 24 or later</span>
+<span class="prompt">$</span> pnpm add -D @tiniestfox/whittle
+<span class="prompt">$</span> whittle</pre>
+          <p>
+            With no options, whittle reads <code>whittle.config.ts</code> and mutates each
+            declaration the change touched. Test files are checked, never mutated.
+          </p>
+          <pre
+            class="term"
+          ><span class="prompt">$</span> whittle --base origin/release      <span class="cm"># measured from another branch</span>
+<span class="prompt">$</span> whittle --files src/a.ts src/b.ts  <span class="cm"># every declaration in these files</span>
+<span class="prompt">$</span> whittle --all                      <span class="cm"># every declaration; slow</span></pre>
+        </section>
+
+        <section id="report">
+          <h2><span class="num">2</span>Read the report</h2>
+          <p class="goal">Find the survivors and dead branches first: they are the findings.</p>
+          <pre class="term">
+src/orders.ts
+  P1 placeOrder: make note required — survives
+       dead: src/orders.ts:18 note ?? "" — `??` on a value never null or undefined
+  P2 placeOrder: drop "draft" from status — breaks only in tests
+       e.g. test/orders.test.ts:42 TS2345
+  E  Order: remove legacyId — breaks in src, field read
+       e.g. src/export.ts:9 TS2339 (+2 more)</pre>
+          <ul>
+            <li>
+              <strong>A source file breaks</strong>: something really sends the case the type
+              allows.
+            </li>
+            <li><strong>Only tests break</strong>: nothing but a test sends it.</li>
+            <li>
+              <strong>Nothing breaks</strong>: the type is wider than anything uses. A
+              <code>dead:</code> line names a check the narrowing makes impossible.
+            </li>
+          </ul>
+          <p>
+            <a class="optlink" href="#opt-json"><code>--json</code></a> prints one JSON object
+            instead, for a script to read.
+          </p>
+        </section>
+
+        <section id="config">
+          <h2><span class="num">3</span>Configure a project</h2>
+          <p class="goal">
+            Export a config from a TypeScript module, as <code>config</code> or as its default.
+          </p>
+          <pre class="term">
+import { defineConfig } from "@tiniestfox/whittle"
+
+export default defineConfig({
+  tsconfig: "tsconfig.json",
+  include: ["src/**/*.ts", "test/**/*.ts"],
+  tests: ["test/**"],
+})</pre>
+          <p>
+            <code>tsconfig</code>, <code>include</code> and <code>tests</code> are required. The
+            rest are optional:
+          </p>
+          <dl class="gloss">
+            <div>
+              <dt><code>root</code></dt>
+              <dd>The project root, relative to the config's folder. Default: that folder.</dd>
+            </div>
+            <div>
+              <dt><code>compilerOptions</code></dt>
+              <dd>Compiler options laid over the tsconfig's.</dd>
+            </div>
+            <div>
+              <dt><code>errorChannels</code></dt>
+              <dd>
+                The generic types whose argument holds errors, for <code>B</code>:
+                <code>[{ type: "Result", argument: 1 }]</code>.
+              </dd>
+            </div>
+            <div>
+              <dt><code>plugins</code></dt>
+              <dd>A project's own transformations.</dd>
+            </div>
+            <div>
+              <dt><code>cache</code></dt>
+              <dd>Where verdicts are kept. Default: <code>.whittle/cache.json</code>.</dd>
+            </div>
+            <div>
+              <dt><code>base</code></dt>
+              <dd>
+                The branch a change is measured from. Default: <code>origin/main</code>, then
+                <code>main</code>.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="kinds">
+          <h2><span class="num">4</span>Know what it narrows</h2>
+          <p class="goal">Each mutation is one of six kinds, named in the report.</p>
+          <dl class="gloss">
+            <div>
+              <dt><code>P1</code></dt>
+              <dd>
+                Drops <code>?</code> with <code>undefined</code>, or <code>null</code>, from a
+                parameter or a field.
+              </dd>
+            </div>
+            <div>
+              <dt><code>P2</code></dt>
+              <dd>Drops one member of a parameter's union, on exported functions only.</dd>
+            </div>
+            <div>
+              <dt><code>E</code></dt>
+              <dd>Removes a field. Its errors are split into read, written-only, or other.</dd>
+            </div>
+            <div>
+              <dt><code>B</code></dt>
+              <dd>Drops one error from a return type's error channel. A guard.</dd>
+            </div>
+            <div>
+              <dt><code>P4</code></dt>
+              <dd>
+                Drops <code>undefined</code> or <code>null</code> from a return type. A guard.
+              </dd>
+            </div>
+            <div>
+              <dt><code>F</code></dt>
+              <dd>A plugin's own narrowing. The core makes none.</dd>
+            </div>
+          </dl>
+          <p>
+            A parameter with a default value is left alone, and a union of more than 12 members is
+            not split.
+          </p>
+        </section>
+
+        <section id="plugins">
+          <h2><span class="num">5</span>Write a plugin</h2>
+          <p class="goal">Add a project's own transformations without changing whittle.</p>
+          <pre class="term">
+import type { Plugin } from "@tiniestfox/whittle"
+
+export const mine: Plugin = {
+  name: "mine",
+  mutations: ({ sourceFile, touched }) =&gt; [],
+}</pre>
+          <p>
+            A plugin is handed each changed source file, a <code>touched(node)</code> test and
+            <code>referencingFiles(node)</code>. It returns mutations: one text edit each, with the
+            nodes whose references decide which files the mutation can affect.
+          </p>
+          <p>
+            whittle exports <code>ts-morph</code>'s <code>Node</code>, <code>Project</code>,
+            <code>SyntaxKind</code> and <code>ts</code>, so a plugin reads the same nodes as the
+            core.
+          </p>
+        </section>
+
+        <section id="limits">
+          <h2><span class="num">6</span>Know when it can be wrong</h2>
+          <p class="goal">A survivor is a lead to check, not a proof.</p>
+          <ul>
+            <li>
+              whittle type-checks only the files that reference the narrowed declaration, and up to
+              three declarations out. An error in a file that reaches the type by another path, such
+              as a plain structural assignment, is missed, and the mutation reads as surviving.
+            </li>
+            <li>
+              A verdict is cached under the mutation's edit and the text of every file it can
+              affect. A change to any other file does not judge it again; run
+              <a class="optlink" href="#opt-no-cache"><code>--no-cache</code></a> to judge
+              everything again.
+            </li>
+            <li>Each check costs one to three seconds on a workspace of about 1,600 files.</li>
+          </ul>
+        </section>
+
+        <section id="options">
+          <h2>Options, A to Z</h2>
+          <div class="entry" id="opt-all">
+            <h3>--all</h3>
+            <div>
+              <p>Mutate every declaration in the program. Slow.</p>
+              <p class="meta">task: <a href="#run">Run it</a></p>
+            </div>
+          </div>
+          <div class="entry" id="opt-base">
+            <h3>--base <span class="arg">&lt;ref&gt;</span></h3>
+            <div>
+              <p>Measure the change from the merge-base with this ref.</p>
+              <p class="meta">
+                default: the config's <code>base</code>, then <code>origin/main</code>, then
+                <code>main</code> · task: <a href="#run">Run it</a>
+              </p>
+            </div>
+          </div>
+          <div class="entry" id="opt-config">
+            <h3>--config <span class="arg">&lt;file&gt;</span></h3>
+            <div>
+              <p>The config module.</p>
+              <p class="meta">
+                default: <code>whittle.config.ts</code> · task:
+                <a href="#config">Configure a project</a>
+              </p>
+            </div>
+          </div>
+          <div class="entry" id="opt-files">
+            <h3>--files <span class="arg">&lt;file&gt;...</span></h3>
+            <div>
+              <p>Mutate every declaration in these files, not only what changed.</p>
+              <p class="meta">task: <a href="#run">Run it</a></p>
+            </div>
+          </div>
+          <div class="entry" id="opt-help">
+            <h3>--help</h3>
+            <div>
+              <p>Print the usage and exit.</p>
+            </div>
+          </div>
+          <div class="entry" id="opt-json">
+            <h3>--json</h3>
+            <div>
+              <p>Print one JSON object instead of the report.</p>
+              <p class="meta">task: <a href="#report">Read the report</a></p>
+            </div>
+          </div>
+          <div class="entry" id="opt-no-cache">
+            <h3>--no-cache</h3>
+            <div>
+              <p>Judge every mutation again, and keep no verdict.</p>
+              <p class="meta">task: <a href="#limits">Know when it can be wrong</a></p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
