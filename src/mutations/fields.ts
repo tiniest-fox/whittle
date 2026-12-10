@@ -3,8 +3,8 @@
  * removes a field, and P1 drops `?` with `undefined`, or `null`, from one.
  */
 import { Node, type PropertySignature } from "ts-morph"
-import { type Nullish, nullishesOf, withoutNullish } from "../type-text.ts"
-import type { PluginMutation } from "../types.ts"
+import { nullableNarrowings } from "./nullable.ts"
+import type { PluginMutation } from "./plugin.ts"
 
 /** The properties an interface or a type alias writes directly, with the declaration's name. */
 export const fieldsOf = (
@@ -45,31 +45,17 @@ export const fieldMutations = (declaration: Node): Array<PluginMutation> => {
     if (typeNode === undefined) {
       return [removal]
     }
-    const nullishes = nullishesOf(typeNode)
-    const optional = property.hasQuestionToken()
-    const narrowed = (leaveOut: Nullish, keepOptional: boolean): PluginMutation => ({
-      kind: "P1",
-      target,
-      label:
-        leaveOut === "undefined" && optional
-          ? `make ${name} required`
-          : `drop ${leaveOut} from ${name}`,
-      edit: {
-        start: nameNode.getEnd(),
-        end: typeNode.getEnd(),
-        text: `${keepOptional ? "?" : ""}: ${withoutNullish(typeNode, leaveOut)}`,
-      },
-      own: undefined,
-      removesField: false,
-      references,
-    })
-    const mutations = [removal]
-    if (optional || nullishes.includes("undefined")) {
-      mutations.push(narrowed("undefined", false))
-    }
-    if (nullishes.includes("null")) {
-      mutations.push(narrowed("null", optional))
-    }
-    return mutations
+    const narrowed = nullableNarrowings(nameNode, typeNode, property.hasQuestionToken()).map(
+      ({ label, edit }): PluginMutation => ({
+        kind: "P1",
+        target,
+        label,
+        edit,
+        own: undefined,
+        removesField: false,
+        references,
+      }),
+    )
+    return [removal].concat(narrowed)
   })
 }

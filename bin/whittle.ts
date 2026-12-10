@@ -1,23 +1,26 @@
 #!/usr/bin/env node
 /**
- * whittle [--config <file>] [--base <ref> | --files <file>... | --all] [--json] [--no-cache]
+ * whittle [--config <file>] [--base <ref> | [--files] <file>... | --all] [--json] [--no-cache]
  *
  * Narrows each type the change touched, one at a time, and reports who complains. It only
- * reports: it exits 0 whatever it finds, and 1 only when it cannot run.
+ * reports: it exits 0 whatever it finds, and 1 only when it cannot run, or when the flags
+ * that choose what to mutate contradict each other.
  */
 import { parseArgs } from "node:util"
-import { loadConfig } from "../src/config.ts"
-import { formatReport } from "../src/report.ts"
-import { run, type Scope } from "../src/run.ts"
+import { formatReport, loadConfig, run, type Scope } from "../src/index.ts"
 
-const usage = `whittle [--config <file>] [--base <ref> | --files <file>... | --all] [--json] [--no-cache]
+const usage = `whittle [--config <file>] [--base <ref> | [--files] <file>... | --all] [--json] [--no-cache]
 
   --config    the config module, default whittle.config.ts
-  --base      measure the change from the merge-base with this ref, default the config's or main
-  --files     mutate every declaration in these files, not only what changed
+  --base      measure the change from the merge-base with this ref; default the config's base,
+              else origin/main, else main
+  <file>...   mutate every declaration in these files, not only what changed
+  --files     optional before the files; say it to make the choice explicit
   --all       mutate every declaration in the program; slow
   --json      print one JSON object instead of the report
   --no-cache  judge every mutation again and keep no verdict
+
+--base, <file>... and --all each choose what to mutate; give at most one.
 `
 
 const { values, positionals } = parseArgs({
@@ -38,13 +41,26 @@ if (values.help) {
   process.exit(0)
 }
 
-const scope: Scope = values.all
-  ? { type: "all" }
-  : values.files
-    ? { type: "files", files: positionals }
-    : values.base === undefined
-      ? { type: "change" }
-      : { type: "change", base: values.base }
+/** The scope the flags and arguments ask for, or why they contradict each other. */
+const choose = (): Scope | string => {
+  const files = values.files || positionals.length > 0
+  const chosen = [
+    values.all && "--all",
+    values.base !== undefined && "--base",
+    files && (positionals.length > 0 ? "file arguments" : "--files"),
+  ].filter((choice) => choice !== false)
+  if (chosen.length > 1) return `${chosen.join(" and ")} each choose what to mutate; give one`
+  if (values.files && positionals.length === 0) return "--files needs at least one file"
+  if (values.all) return { type: "all" }
+  if (files) return { type: "files", files: positionals }
+  return values.base === undefined ? { type: "change" } : { type: "change", base: values.base }
+}
+
+const scope = choose()
+if (typeof scope === "string") {
+  process.stderr.write(`whittle: ${scope}\n`)
+  process.exit(1)
+}
 
 try {
   const config = await loadConfig(values.config)

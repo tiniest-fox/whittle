@@ -1,6 +1,6 @@
 {
   "name": "@tiniestfox/whittle",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find TypeScript types wider than anything uses: narrow one type at a time, type-check, and report who complains.",
   "license": "MIT",
   "repository": {
@@ -29,6 +29,7 @@
     "fmt:check": "oxfmt --check .",
     "knip": "knip --no-config-hints",
     "test": "vitest run",
+    "bench": "node corpus/bench.ts",
     "verify": "pnpm fmt:check && pnpm check && pnpm lint && pnpm knip && pnpm test && pnpm build"
   },
   "dependencies": {

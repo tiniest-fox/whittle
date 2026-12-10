@@ -18,13 +18,18 @@ pnpm add -D @tiniestfox/whittle # Node 24 or later
 ## Running it
 
 ```bash
-whittle --config whittle.config.ts    # what the change since main touched
+whittle --config whittle.config.ts    # what the change since the base touched
 whittle --base origin/release         # measured from another branch
-whittle --files src/a.ts src/b.ts     # every declaration in these files
+whittle src/a.ts src/b.ts             # every declaration in these files
+whittle --files src/a.ts src/b.ts     # the same; --files is optional
 whittle --all                         # every declaration; slow
 whittle --json                        # one JSON object, not the report
 whittle --no-cache                    # judge everything again
 ```
+
+`--base`, file arguments and `--all` each choose what to mutate. Given together, or `--files` with
+no file after it, whittle names the conflict and exits 1 rather than letting one win. Without any
+of them, the change is measured from the config's `base`, else `origin/main`, else `main`.
 
 A change is every line added or edited since the merge-base with the base branch, committed or
 not, and every line of a file git does not track yet. A declaration is mutated when any of its
@@ -38,7 +43,7 @@ lines changed. Test files are checked, never mutated.
 | `P2` | drops one member of a parameter's union, written or named, by its literal or its discriminant                        | exported functions only                                          |
 | `E`  | removes a field; its errors are split into **read** (TS2339, TS2551), **written-only** (TS2353, TS2561) or **other** | interfaces and type-literal aliases                              |
 | `B`  | drops one error from a return type's error channel, for the types `errorChannels` names; a guard                     | explicit return types                                            |
-| `P4` | drops `undefined` or `null` from a return type; a guard                                                              | explicit return types                                            |
+| `P4` | drops `undefined` or `null` from a return type; a named type is wrapped in `Exclude`; a guard                        | explicit return types                                            |
 | `F`  | a plugin's own; nothing in the core                                                                                  |                                                                  |
 
 A parameter with a default value is left alone, and a union of more than 12 members is not
@@ -71,21 +76,47 @@ slightly wrong options still works.
 
 ## Plugins
 
-A plugin adds a project's own transformations. It is handed each changed source file, a
-`touched(node)` test and `referencingFiles(node)`, and returns mutations: one text edit each,
-with the nodes whose references decide which files it can affect.
+A plugin adds a project's own transformations. It is handed the `project`, each changed
+`sourceFile` and a `touched(node)` test, and returns mutations: one text edit each, with the
+nodes whose `references` decide which files it can affect. That is the only way a plugin says
+what a mutation reaches; the core finds the references and checks the files they fall in.
 
 ```ts
-import type { Plugin } from "@tiniestfox/whittle"
+import type { Plugin, PluginMutation } from "@tiniestfox/whittle"
 
 export const mine: Plugin = {
   name: "mine",
-  mutations: ({ sourceFile, touched }) => [],
+  mutations: ({ sourceFile, touched }): Array<PluginMutation> => [],
 }
 ```
 
 `ts-morph`'s `Node`, `Project`, `SyntaxKind` and `ts` are exported, so a plugin uses the same
 copy as the core.
+
+## Running it from code
+
+```ts
+import { formatReport, loadConfig, run } from "@tiniestfox/whittle"
+
+const config = await loadConfig("whittle.config.ts")
+const { base, results } = run(config, { scope: { type: "change" }, cache: true })
+process.stdout.write(formatReport(results, base))
+```
+
+Each `Result` holds the `mutation`, its `verdict` and whether the verdict came from the cache.
+Its paths are relative to the config's root: `mutation.file` is the file edited, and
+`mutation.affects` lists every file the mutation can affect, the edited one among them.
+`--json` prints the same results.
+
+## What it exports
+
+One entry point, `@tiniestfox/whittle`, grouped by who uses it:
+
+| Surface | Exports                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| config  | `defineConfig`, `UserConfig`, `Config`, `ErrorChannel`                                                                         |
+| plugin  | `Plugin`, `PluginContext`, `PluginMutation`, `Mutation`, `MutationKind`, `Edit`, and ts-morph's `Node`, `Project`, …           |
+| engine  | `run`, `RunOptions`, `loadConfig`, `Scope`, `Result`, `Verdict`, `Outcome`, `FieldUse`, `Broken`, `DeadBranch`, `formatReport` |
 
 ## How a mutation is judged
 

@@ -1,0 +1,8 @@
+{
+  "name": "@corpus/api",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  }
+}

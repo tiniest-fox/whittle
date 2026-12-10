@@ -1,0 +1,8 @@
+{
+  "name": "@corpus/catalog",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  }
+}

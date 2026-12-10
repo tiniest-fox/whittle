@@ -28,7 +28,240 @@
     "vitest/no-focused-tests": "error",
     "vitest/valid-expect": "error"
   },
+  // The layers of `src/`: which may import ts-morph, the file system and processes, and which
+  // may import which. Only `src/run.ts` imports across every layer; `src/index.ts` re-exports.
   "overrides": [
+    {
+      "files": ["src/model/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "ts-morph",
+                "message": "src/model is plain data: only src/program and src/mutations read the program."
+              },
+              {
+                "name": "fs",
+                "message": "src/model is plain data: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "node:fs",
+                "message": "src/model is plain data: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "fs/promises",
+                "message": "src/model is plain data: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "node:fs/promises",
+                "message": "src/model is plain data: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "child_process",
+                "message": "src/model is plain data: the file system and processes belong to src/io."
+              },
+              {
+                "name": "node:child_process",
+                "message": "src/model is plain data: the file system and processes belong to src/io."
+              }
+            ],
+            "patterns": [{ "group": ["../**"], "message": "src/model imports only src/model." }]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/judge/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "ts-morph",
+                "message": "src/judge is pure: only src/program and src/mutations read the program."
+              },
+              {
+                "name": "fs",
+                "message": "src/judge is pure: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "node:fs",
+                "message": "src/judge is pure: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "fs/promises",
+                "message": "src/judge is pure: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "node:fs/promises",
+                "message": "src/judge is pure: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "child_process",
+                "message": "src/judge is pure: the file system and processes belong to src/io."
+              },
+              {
+                "name": "node:child_process",
+                "message": "src/judge is pure: the file system and processes belong to src/io."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "../program/**",
+                  "../mutations/**",
+                  "../io/**",
+                  "../run.ts",
+                  "../index.ts"
+                ],
+                "message": "src/judge imports only src/model; it reads the program through the Probe src/run.ts hands it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/program/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "child_process",
+                "message": "src/program: the file system and processes belong to src/io."
+              },
+              {
+                "name": "node:child_process",
+                "message": "src/program: the file system and processes belong to src/io."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["../judge/**", "../mutations/**", "../io/**", "../run.ts", "../index.ts"],
+                "message": "src/program imports only src/model; src/run.ts wires it to the other layers."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/mutations/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "fs",
+                "message": "src/mutations: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "node:fs",
+                "message": "src/mutations: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "fs/promises",
+                "message": "src/mutations: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "node:fs/promises",
+                "message": "src/mutations: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "child_process",
+                "message": "src/mutations: the file system and processes belong to src/io."
+              },
+              {
+                "name": "node:child_process",
+                "message": "src/mutations: the file system and processes belong to src/io."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["../judge/**", "../program/**", "../io/**", "../run.ts", "../index.ts"],
+                "message": "src/mutations imports only src/model; src/run.ts hands it what it needs from src/program."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/io/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "ts-morph",
+                "message": "src/io: only src/program and src/mutations read the program."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "../judge/**",
+                  "../program/**",
+                  "../mutations/**",
+                  "../run.ts",
+                  "../index.ts",
+                  "!../mutations/plugin.ts"
+                ],
+                "message": "src/io imports only src/model, and the plugin types a config names; src/run.ts wires it to the other layers."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/run.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "ts-morph",
+                "message": "src/run.ts wires the layers: only src/program and src/mutations read the program."
+              },
+              {
+                "name": "fs",
+                "message": "src/run.ts wires the layers: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "node:fs",
+                "message": "src/run.ts wires the layers: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "fs/promises",
+                "message": "src/run.ts wires the layers: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "node:fs/promises",
+                "message": "src/run.ts wires the layers: the file system and processes belong to src/io, and src/program reads files."
+              },
+              {
+                "name": "child_process",
+                "message": "src/run.ts wires the layers: the file system and processes belong to src/io."
+              },
+              {
+                "name": "node:child_process",
+                "message": "src/run.ts wires the layers: the file system and processes belong to src/io."
+              }
+            ],
+            "patterns": []
+          }
+        ]
+      }
+    },
     {
       "files": ["*.config.ts"],
       "rules": {
@@ -36,5 +269,9 @@
       }
     }
   ],
-  "ignorePatterns": ["dist/**"]
+  "ignorePatterns": [
+    "dist/**",
+    // The corpus's packages are a project whittle runs against, written to be narrowed.
+    "corpus/packages/**"
+  ]
 }

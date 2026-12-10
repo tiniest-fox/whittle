@@ -1,0 +1,8 @@
+{
+  "name": "@corpus/billing",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  }
+}

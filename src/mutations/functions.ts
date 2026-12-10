@@ -3,17 +3,18 @@
  * P4 on its return type.
  */
 import { Node, type ParameterDeclaration, type TypeNode } from "ts-morph"
+import type { Edit, ErrorChannel, MutationKind } from "../model/mutation.ts"
+import { nullableNarrowings } from "./nullable.ts"
+import type { PluginMutation } from "./plugin.ts"
 import {
   discriminantOf,
   literalText,
   membersOf,
-  type Nullish,
   nullishesOf,
   nullishOf,
   withoutMembers,
   withoutNullish,
-} from "../type-text.ts"
-import type { Edit, ErrorChannel, MutationKind, PluginMutation } from "../types.ts"
+} from "./type-text.ts"
 
 /** A function the core narrows: its name, the node holding its signature and whether it is exported. */
 export type FunctionTarget = {
@@ -55,26 +56,9 @@ const optionalParameters = (target: FunctionTarget): Array<PluginMutation> =>
     if (typeNode === undefined || parameter.hasInitializer()) {
       return []
     }
-    const nameNode = parameter.getNameNode()
-    const name = nameNode.getText()
-    const nullishes = nullishesOf(typeNode)
-    // The edit runs from the end of the name to the end of the type, `?` and colon included.
-    const edit = (leaveOut: Nullish, optional: string): Edit => ({
-      start: nameNode.getEnd(),
-      end: typeNode.getEnd(),
-      text: `${optional}: ${withoutNullish(typeNode, leaveOut)}`,
-    })
-    const optional = parameter.hasQuestionToken()
-    const mutations: Array<PluginMutation> = []
-    if (optional || nullishes.includes("undefined")) {
-      const label = optional ? `make ${name} required` : `drop undefined from ${name}`
-      mutations.push(mutationOf(target, "P1", label, edit("undefined", ""), "own"))
-    }
-    if (nullishes.includes("null")) {
-      const label = `drop null from ${name}`
-      mutations.push(mutationOf(target, "P1", label, edit("null", optional ? "?" : ""), "own"))
-    }
-    return mutations
+    return nullableNarrowings(parameter.getNameNode(), typeNode, parameter.hasQuestionToken()).map(
+      ({ label, edit }) => mutationOf(target, "P1", label, edit, "own"),
+    )
   })
 
 /** The text that leaves one member out of a named union, by its literal or its discriminant. */
@@ -99,11 +83,14 @@ const namedMembers = (
     : discriminant.literals.map((literal) => `{ readonly ${discriminant.name}: ${literal} }`)
 }
 
-/** P2: drop one member of each exported function's parameter union, written or named. */
+/**
+ * P2: drop one member of each exported function's parameter union, written or named. A defaulted
+ * parameter is left alone, as P1 leaves it: its default is a member of the union.
+ */
 const unionParameters = (target: FunctionTarget): Array<PluginMutation> =>
   target.signature.getParameters().flatMap((parameter) => {
     const typeNode = parameter.getTypeNode()
-    if (typeNode === undefined) {
+    if (typeNode === undefined || parameter.hasInitializer()) {
       return []
     }
     const name = parameter.getNameNode().getText()
@@ -130,7 +117,10 @@ const unionParameters = (target: FunctionTarget): Array<PluginMutation> =>
     })
   })
 
-/** P4 and B: drop `undefined` or `null` from the return type, or one error from its error channel. */
+/**
+ * P4 and B: drop `undefined` or `null` from the return type, written in it or carried by a type it
+ * names, as P1 does for a parameter; or drop one error from its error channel.
+ */
 const returns = (
   target: FunctionTarget,
   channels: ReadonlyArray<ErrorChannel>,
@@ -140,21 +130,15 @@ const returns = (
     return []
   }
   const span = { start: returned.getStart(), end: returned.getEnd() }
-  const nullable = membersOf(returned).flatMap((member) => {
-    const nullish = nullishOf(member)
-    const text = withoutMembers(returned, (other) => other === member)
-    return nullish === undefined
-      ? []
-      : [
-          mutationOf(
-            target,
-            "P4",
-            `drop ${nullish} from the return type`,
-            { ...span, text },
-            "none",
-          ),
-        ]
-  })
+  const nullable = nullishesOf(returned).map((nullish) =>
+    mutationOf(
+      target,
+      "P4",
+      `drop ${nullish} from the return type`,
+      { ...span, text: withoutNullish(returned, nullish) },
+      "none",
+    ),
+  )
   const errors = errorMembers(returned, channels).map((dropped) =>
     mutationOf(target, "B", `drop the error ${dropped.member.getText()}`, dropped.edit, "none"),
   )

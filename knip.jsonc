@@ -1,7 +1,15 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["bin/whittle.ts", "src/index.ts", "test/**/*.test.ts"],
-  "project": ["src/**/*.ts", "bin/**/*.ts", "test/**/*.ts", "*.ts"],
+  "entry": [
+    "bin/whittle.ts",
+    "src/index.ts",
+    "test/**/*.test.ts",
+    "corpus/bench.ts",
+    "corpus/generate.ts",
+    // Loaded by path, through `loadConfig`.
+    "corpus/whittle.config.ts",
+  ],
+  "project": ["src/**/*.ts", "bin/**/*.ts", "test/**/*.ts", "*.ts", "corpus/*.ts"],
   // `src/index.ts` is the package's public API: every export there is used by a host repository.
   "includeEntryExports": false,
   "ignoreExportsUsedInFile": true,

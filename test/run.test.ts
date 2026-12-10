@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
-import { run } from "../src/run.ts"
+import { describe, expect, expectTypeOf, it } from "vitest"
+import { type PluginContext, run } from "../src/index.ts"
 import { fixture } from "./fixture.ts"
 
 const judge = (config: ReturnType<typeof fixture>, file = "src/lib.ts", cache = false) =>
@@ -92,6 +92,20 @@ describe("P2 on an exported function's union", () => {
       ),
     ).toEqual([])
   })
+
+  it("leaves a defaulted parameter alone", () => {
+    const results = judge(
+      fixture({
+        "src/lib.ts":
+          "export const f = (kind: 'a' | 'b' = 'a', mode: 'x' | 'y'): string => kind + mode\n",
+      }),
+    )
+    expect(
+      results
+        .filter((result) => result.mutation.kind === "P2")
+        .map((result) => result.mutation.label),
+    ).toEqual(["drop 'x' from mode", "drop 'y' from mode"])
+  })
 })
 
 describe("E on a field", () => {
@@ -136,6 +150,20 @@ describe("the guards", () => {
     expect(find(results, `drop the error 'Empty'`).verdict.outcome).toBe("breaks-in-src")
     expect(find(results, `drop the error 'NaN'`).verdict.outcome).toBe("survives")
   })
+
+  it("drops null from a named return type by wrapping it in Exclude", () => {
+    const config = fixture({
+      "src/lib.ts": [
+        "type Name = string | null",
+        "export const name = (id: string): Name => (id === '' ? null : id)",
+        "",
+      ].join("\n"),
+    })
+    const { mutation, verdict } = find(judge(config), "drop null from the return type")
+    expect(mutation.kind).toBe("P4")
+    expect(mutation.edit.text).toBe("Exclude<Name, null>")
+    expect(verdict.outcome).toBe("breaks-in-src")
+  })
 })
 
 describe("the cache", () => {
@@ -154,5 +182,25 @@ describe("the cache", () => {
     )
     const third = find(judge(config, "src/lib.ts", true), "make name required")
     expect(third).toMatchObject({ cached: false, verdict: { outcome: "breaks-in-src" } })
+  })
+})
+
+describe("a result", () => {
+  it("lists the files its mutation affects, relative to the root, the edited one among them", () => {
+    const config = fixture({
+      "src/lib.ts": "export const greet = (name?: string): string => name ?? 'hi'\n",
+      "src/use.ts": "import { greet } from '#/lib.ts'\nexport const said = greet('Ada')\n",
+      "src/apart.ts": "export const apart = 1\n",
+    })
+    const { mutation } = find(judge(config), "make name required")
+    expect(mutation.file).toBe("src/lib.ts")
+    expect(mutation.affects).toEqual(["src/lib.ts", "src/use.ts"])
+    expect(JSON.parse(JSON.stringify(mutation)).affects).toEqual(["src/lib.ts", "src/use.ts"])
+  })
+})
+
+describe("the plugin contract", () => {
+  it("hands a plugin no way to find references of its own", () => {
+    expectTypeOf<keyof PluginContext>().toEqualTypeOf<"project" | "sourceFile" | "touched">()
   })
 })

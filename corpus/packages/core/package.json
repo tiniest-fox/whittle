@@ -1,0 +1,8 @@
+{
+  "name": "@corpus/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  }
+}
