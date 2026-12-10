@@ -20,7 +20,8 @@ pnpm add -D @tiniestfox/whittle # Node 24 or later
 ```bash
 whittle --config whittle.config.ts    # what the change since main touched
 whittle --base origin/release         # measured from another branch
-whittle --files src/a.ts src/b.ts     # every declaration in these files
+whittle src/a.ts src/b.ts             # every declaration in these files
+whittle --files src/a.ts src/b.ts     # the same; --files is optional
 whittle --all                         # every declaration; slow
 whittle --json                        # one JSON object, not the report
 whittle --no-cache                    # judge everything again
