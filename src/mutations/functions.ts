@@ -75,11 +75,14 @@ const namedMembers = (
     : discriminant.literals.map((literal) => `{ readonly ${discriminant.name}: ${literal} }`)
 }
 
-/** P2: drop one member of each exported function's parameter union, written or named. */
+/**
+ * P2: drop one member of each exported function's parameter union, written or named. A defaulted
+ * parameter is left alone, as P1 leaves it: its default is a member of the union.
+ */
 const unionParameters = (target: FunctionTarget): Array<PluginMutation> =>
   target.signature.getParameters().flatMap((parameter) => {
     const typeNode = parameter.getTypeNode()
-    if (typeNode === undefined) {
+    if (typeNode === undefined || parameter.hasInitializer()) {
       return []
     }
     const name = parameter.getNameNode().getText()

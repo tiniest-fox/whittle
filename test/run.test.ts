@@ -92,6 +92,20 @@ describe("P2 on an exported function's union", () => {
       ),
     ).toEqual([])
   })
+
+  it("leaves a defaulted parameter alone", () => {
+    const results = judge(
+      fixture({
+        "src/lib.ts":
+          "export const f = (kind: 'a' | 'b' = 'a', mode: 'x' | 'y'): string => kind + mode\n",
+      }),
+    )
+    expect(
+      results
+        .filter((result) => result.mutation.kind === "P2")
+        .map((result) => result.mutation.label),
+    ).toEqual(["drop 'x' from mode", "drop 'y' from mode"])
+  })
 })
 
 describe("E on a field", () => {
