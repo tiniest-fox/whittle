@@ -36,5 +36,9 @@
       }
     }
   ],
-  "ignorePatterns": ["dist/**"]
+  "ignorePatterns": [
+    "dist/**",
+    // The corpus's packages are a project whittle runs against, written to be narrowed.
+    "corpus/packages/**"
+  ]
 }

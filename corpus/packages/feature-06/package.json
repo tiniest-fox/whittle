@@ -1,0 +1,8 @@
+{
+  "name": "@corpus/feature-06",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  }
+}

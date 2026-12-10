@@ -1,0 +1,8 @@
+{
+  "name": "@corpus/shipping",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  }
+}

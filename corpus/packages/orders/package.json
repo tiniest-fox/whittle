@@ -1,0 +1,8 @@
+{
+  "name": "@corpus/orders",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  }
+}

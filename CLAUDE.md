@@ -18,6 +18,11 @@ it after every step that changes files.
   what npm publishes, because Node does not strip types under `node_modules`.
 - `ts-morph` is re-exported from `src/index.ts`, so a plugin reads the same nodes as the core.
   Keep it a dependency, never a peer, so host and core always share one copy.
+- `corpus/` is a synthetic workspace whittle runs against, with a plugin of its own.
+  `test/corpus.test.ts` compares every verdict over it with `test/corpus.golden.json`: a change
+  meant to keep verdicts leaves that file alone, and one meant to change them re-records it
+  with `pnpm vitest run test/corpus.test.ts -u`, so the difference is reviewed. Its
+  `feature-NN` packages are written by `corpus/generate.ts`; `pnpm bench` times a run.
 - whittle knows nothing of any host repository. A project's own transformations belong in a
   plugin in that project, never here.
 

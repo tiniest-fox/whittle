@@ -29,6 +29,7 @@
     "fmt:check": "oxfmt --check .",
     "knip": "knip --no-config-hints",
     "test": "vitest run",
+    "bench": "node corpus/bench.ts",
     "verify": "pnpm fmt:check && pnpm check && pnpm lint && pnpm knip && pnpm test && pnpm build"
   },
   "dependencies": {
