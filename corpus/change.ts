@@ -80,14 +80,14 @@ export const neutralGit = (
   GIT_CONFIG_NOSYSTEM: "1",
 })
 
-const gitEnv = (): Record<string, string> =>
+export const gitEnv = (): Record<string, string> =>
   Object.fromEntries(
     Object.entries({ ...process.env, ...neutralGit(process.env) }).filter(
       (entry): entry is [string, string] => entry[1] !== undefined,
     ),
   )
 
-const git = (root: string, ...args: ReadonlyArray<string>): string => {
+export const git = (root: string, ...args: ReadonlyArray<string>): string => {
   const ran = spawnSync(
     "git",
     ["-c", "user.name=corpus", "-c", "user.email=corpus@example.invalid", ...args],
