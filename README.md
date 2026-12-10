@@ -23,6 +23,7 @@ whittle --base origin/release         # measured from another branch
 whittle src/a.ts src/b.ts             # every declaration in these files
 whittle --files src/a.ts src/b.ts     # the same; --files is optional
 whittle --all                         # every declaration; slow
+whittle --jobs 2                      # at most two workers check at once
 whittle --json                        # one JSON object, not the report
 whittle --no-cache                    # judge everything again
 ```
@@ -30,6 +31,11 @@ whittle --no-cache                    # judge everything again
 `--base`, file arguments and `--all` each choose what to mutate. Given together, or `--files` with
 no file after it, whittle names the conflict and exits 1 rather than letting one win. Without any
 of them, the change is measured from the config's `base`, else `origin/main`, else `main`.
+
+A run with many mutations to check spreads them over worker threads, each with a program of its
+own: one per core by default, fewer when free memory cannot hold a program for each. `--jobs 1`
+checks everything in one thread. A run with fewer than 32 mutations to check starts no worker,
+since a worker first parses the whole program.
 
 A change is every line added or edited since the merge-base with the base branch, committed or
 not, and every line of a file git does not track yet. A declaration is mutated when any of its
@@ -99,11 +105,13 @@ copy as the core.
 import { formatReport, loadConfig, run } from "@tiniestfox/whittle"
 
 const config = await loadConfig("whittle.config.ts")
-const { base, results } = run(config, { scope: { type: "change" }, cache: true })
+const { base, results } = await run(config, { scope: { type: "change" }, cache: true })
 process.stdout.write(formatReport(results, base))
 ```
 
-Each `Result` holds the `mutation`, its `verdict` and whether the verdict came from the cache.
+`run` returns a promise, and `jobs` in its options is `--jobs`. Its results come back in the
+order the mutations were generated, whichever worker checked them. Each `Result` holds the
+`mutation`, its `verdict` and whether the verdict came from the cache.
 Its paths are relative to the config's root: `mutation.file` is the file edited, and
 `mutation.affects` lists every file the mutation can affect, the edited one among them.
 `--json` prints the same results.
@@ -127,17 +135,28 @@ One entry point, `@tiniestfox/whittle`, grouped by who uses it:
 2. The edit is applied, those files are type-checked with source files first, and the file is
    put back. A narrowing a source file breaks stops at the first one, except a removed field,
    which stops at the first source file that reads it and is otherwise checked everywhere, to tell a read from a write.
+   A file's baseline, its own errors in the unmutated program, is worked out only when it has an
+   error after the edit.
 3. On a survivor, a small `no-unnecessary-condition` runs over the same files: optional chaining,
    `??`, comparisons with `null` or `undefined`, and `typeof x === "undefined"` on a value that
    can no longer be either. What is new against the unmutated program is a dead branch.
 
-Each check costs one to three seconds on a workspace of about 1,600 files.
+On a workspace of about 1,600 files, a change to a little-used type takes about two seconds,
+and a change to a type used everywhere takes one to two seconds once its verdicts are cached.
 
 ## The cache
 
-A verdict is keyed by a hash of the mutation's edit and the text of every file it can affect,
-paths relative to the root, so it is reused only while none of them has changed. It is kept in
-`cache`, at most the 20,000 most recently used.
+A verdict is keyed by a hash of the mutation's edit and the text of every file in its file's
+reverse import closure: the edited file and every file that imports it, directly or through
+others, paths relative to the root. Every file that can reference the narrowed declaration
+imports its file, so the verdict is reused only while none of them has changed, and a file that
+newly imports and uses the type makes it check again. The key needs no reference search, and the
+entry carries the files the mutation affects, so a cached verdict is answered without one. A file
+that is not a module, or that declares globals, is reached without an import: its closure is the
+whole program.
+
+It is kept in `cache`, at most the 20,000 most recently used, and never fewer than the run just
+used.
 
 ## Site
 

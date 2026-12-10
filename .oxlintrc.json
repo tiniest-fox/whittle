@@ -29,7 +29,8 @@
     "vitest/valid-expect": "error"
   },
   // The layers of `src/`: which may import ts-morph, the file system and processes, and which
-  // may import which. Only `src/run.ts` imports across every layer; `src/index.ts` re-exports.
+  // may import which. Only `src/run.ts` and the check worker it starts, `src/check-worker.ts`,
+  // import across every layer; `src/index.ts` re-exports.
   "overrides": [
     {
       "files": ["src/model/**"],
@@ -222,7 +223,7 @@
       }
     },
     {
-      "files": ["src/run.ts"],
+      "files": ["src/run.ts", "src/check-worker.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",

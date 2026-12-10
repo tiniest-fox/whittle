@@ -1,7 +1,7 @@
 /** What checking a mutation found: who complained, and the dead branches it exposed. */
 
 /** Bumped whenever a verdict this version gives could differ from one the last gave. */
-export const verdictFormat = 1
+export const verdictFormat = 2
 
 /**
  * - `breaks-in-src`: a source file outside the narrowed function breaks; something sends the case.

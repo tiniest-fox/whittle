@@ -302,12 +302,18 @@ export const mine: Plugin = {
               as a plain structural assignment, is missed, and the mutation reads as surviving.
             </li>
             <li>
-              A verdict is cached under the mutation's edit and the text of every file it can
-              affect. A change to any other file does not judge it again; run
+              A verdict is cached under the mutation's edit and the text of every file that imports
+              the edited file, directly or through others. Only those files can reference what it
+              narrows; a change to any other file does not judge it again. Run
               <a class="optlink" href="#opt-no-cache"><code>--no-cache</code></a> to judge
               everything again.
             </li>
-            <li>Each check costs one to three seconds on a workspace of about 1,600 files.</li>
+            <li>
+              On a workspace of about 1,600 files, a change to a little-used type takes about two
+              seconds, and a change to a type used everywhere takes one to two seconds once its
+              verdicts are cached. A large run checks in parallel, one worker per core;
+              <a class="optlink" href="#opt-jobs"><code>--jobs</code></a> sets how many.
+            </li>
           </ul>
         </section>
 
@@ -351,6 +357,19 @@ export const mine: Plugin = {
             <h3>--help</h3>
             <div>
               <p>Print the usage and exit.</p>
+            </div>
+          </div>
+          <div class="entry" id="opt-jobs">
+            <h3>--jobs <span class="arg">&lt;n&gt;</span></h3>
+            <div>
+              <p>
+                How many workers may check mutations at once; 1 checks them all in one thread. A run
+                with few mutations to check starts none.
+              </p>
+              <p class="meta">
+                default: one per core, fewer when free memory is short · task:
+                <a href="#limits">Know when it can be wrong</a>
+              </p>
             </div>
           </div>
           <div class="entry" id="opt-json">
