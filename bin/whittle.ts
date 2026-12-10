@@ -12,7 +12,8 @@ import { formatReport, loadConfig, run, type Scope } from "../src/index.ts"
 const usage = `whittle [--config <file>] [--base <ref> | [--files] <file>... | --all] [--json] [--no-cache]
 
   --config    the config module, default whittle.config.ts
-  --base      measure the change from the merge-base with this ref, default the config's or main
+  --base      measure the change from the merge-base with this ref; default the config's base,
+              else origin/main, else main
   <file>...   mutate every declaration in these files, not only what changed
   --files     optional before the files; say it to make the choice explicit
   --all       mutate every declaration in the program; slow

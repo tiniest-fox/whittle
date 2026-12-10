@@ -23,7 +23,7 @@ export type Config = {
   readonly plugins?: ReadonlyArray<Plugin>
   /** Where verdicts are cached, relative to `root`. */
   readonly cache?: string
-  /** The branch a change is measured from, by merge-base. */
+  /** The branch a change is measured from, by merge-base; without it, origin/main, else main. */
   readonly base?: string
 }
 

@@ -18,7 +18,7 @@ pnpm add -D @tiniestfox/whittle # Node 24 or later
 ## Running it
 
 ```bash
-whittle --config whittle.config.ts    # what the change since main touched
+whittle --config whittle.config.ts    # what the change since the base touched
 whittle --base origin/release         # measured from another branch
 whittle src/a.ts src/b.ts             # every declaration in these files
 whittle --files src/a.ts src/b.ts     # the same; --files is optional
@@ -28,7 +28,8 @@ whittle --no-cache                    # judge everything again
 ```
 
 `--base`, file arguments and `--all` each choose what to mutate. Given together, or `--files` with
-no file after it, whittle names the conflict and exits 1 rather than letting one win.
+no file after it, whittle names the conflict and exits 1 rather than letting one win. Without any
+of them, the change is measured from the config's `base`, else `origin/main`, else `main`.
 
 A change is every line added or edited since the merge-base with the base branch, committed or
 not, and every line of a file git does not track yet. A declaration is mutated when any of its
