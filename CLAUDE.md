@@ -26,7 +26,7 @@ it after every step that changes files.
 
   `.oxlintrc.json`'s `no-restricted-imports` overrides enforce the last column. A layer that
   needs another's work is handed it by `src/run.ts`, as `judge` is handed a `Probe` and
-  `mutations` is handed `referencingFiles`. `Mutation` and `Verdict` stay plain, serializable
+  `mutations`' `withReach` is handed a `reach`. `Mutation` and `Verdict` stay plain, serializable
   data, so a check can later cross a worker boundary.
 
 - Node runs the `.ts` files directly in this checkout. A relative import names the `.ts` file
