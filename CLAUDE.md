@@ -12,8 +12,9 @@ it after every step that changes files.
 ## How it is laid out
 
 - `bin/whittle.ts` is the command line, and imports only `src/index.ts`, the public API a host's
-  config and plugins import. `src/index.ts` only re-exports. Everything else in `src/` is
-  internal, in layers by responsibility:
+  config and plugins import. `src/index.ts` only re-exports, grouped by surface (config, plugin,
+  engine); an export added or removed there changes its group in `README.md`'s "What it
+  exports" too. Everything else in `src/` is internal, in layers by responsibility:
 
   | where            | owns                                                                                               | may import                                                              |
   | ---------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -46,5 +47,7 @@ it after every step that changes files.
 
 ## Releasing
 
-Bump `version` in `package.json`, merge, then push the tag `v<version>`. The release workflow
-stages the package on npm, and a maintainer approves it with `npm stage approve <id>`.
+Bump `version` in `package.json`, merge, then push the tag `v<version>`. A change that breaks
+a host's config, a plugin or `--json` raises the major version, the minor while it is below 1.0.
+The release workflow stages the package on npm, and a maintainer approves it with
+`npm stage approve <id>`.
