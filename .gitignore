@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+
+# whittle's verdicts, kept between runs and rebuilt on demand
+.whittle/

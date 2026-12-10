@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["bin/whittle.ts", "src/index.ts", "test/**/*.test.ts"],
+  "project": ["src/**/*.ts", "bin/**/*.ts", "test/**/*.ts", "*.ts"],
+  // `src/index.ts` is the package's public API: every export there is used by a host repository.
+  "includeEntryExports": false,
+  "ignoreExportsUsedInFile": true,
+}

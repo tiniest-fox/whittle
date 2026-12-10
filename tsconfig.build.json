@@ -1,0 +1,13 @@
+{
+  // What is published: `dist/`, JavaScript and declarations, because Node does not strip
+  // the types of a file under `node_modules`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true,
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "."
+  },
+  "include": ["src", "bin"]
+}

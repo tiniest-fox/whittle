@@ -1,0 +1,32 @@
+# Runs the whole check chain on a clean machine: `pnpm verify`, which ends with the build.
+# Nothing here needs a secret.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A superseded push buys nothing.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    # A backstop against a hung run, not an assertion about how long the checks take.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # node and pnpm come from mise.toml, so the versions live in one place.
+      - uses: jdx/mise-action@v4
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm verify

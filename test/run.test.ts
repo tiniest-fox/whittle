@@ -1,0 +1,158 @@
+import { writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { describe, expect, it } from "vitest"
+import { run } from "../src/run.ts"
+import { fixture } from "./fixture.ts"
+
+const judge = (config: ReturnType<typeof fixture>, file = "src/lib.ts", cache = false) =>
+  run(config, { scope: { type: "files", files: [join(config.root, file)] }, cache }).results
+
+const find = (results: ReturnType<typeof judge>, label: string) => {
+  const found = results.find((result) => result.mutation.label === label)
+  if (found === undefined) {
+    throw new Error(
+      `no mutation "${label}" among: ${results.map((result) => result.mutation.label).join(", ")}`,
+    )
+  }
+  return found
+}
+
+describe("P1 on a parameter", () => {
+  it("survives with a dead branch when no caller leaves it out", () => {
+    const config = fixture({
+      "src/lib.ts":
+        "export const greet = (name?: string): string => (name === undefined ? 'hi' : `hi ${name}`)\n",
+      "src/use.ts": "import { greet } from '#/lib.ts'\nexport const said = greet('Ada')\n",
+    })
+    const { verdict, mutation } = find(judge(config), "make name required")
+    expect(mutation.kind).toBe("P1")
+    expect(verdict.outcome).toBe("survives")
+    expect(verdict.deadBranches.map((branch) => branch.text)).toEqual(["name === undefined"])
+  })
+
+  it("breaks in src when a source file leaves it out", () => {
+    const config = fixture({
+      "src/lib.ts": "export const greet = (name?: string): string => name ?? 'hi'\n",
+      "src/use.ts": "import { greet } from '#/lib.ts'\nexport const said = greet()\n",
+    })
+    const { verdict } = find(judge(config), "make name required")
+    expect(verdict.outcome).toBe("breaks-in-src")
+    expect(verdict.broken[0]).toMatchObject({ file: "src/use.ts", line: 2 })
+  })
+
+  it("breaks only in tests when only a test leaves it out", () => {
+    const config = fixture({
+      "src/lib.ts": "export const greet = (name?: string): string => name ?? 'hi'\n",
+      "src/use.ts": "import { greet } from '#/lib.ts'\nexport const said = greet('Ada')\n",
+      "test/lib.test.ts": "import { greet } from '#/lib.ts'\nexport const tried = greet()\n",
+    })
+    expect(find(judge(config), "make name required").verdict.outcome).toBe("breaks-only-in-tests")
+  })
+
+  it("narrows a named type that allows null", () => {
+    const config = fixture({
+      "src/lib.ts":
+        "type Value = string | null\nexport const size = (value: Value): number => value?.length ?? 0\n",
+      "src/use.ts": "import { size } from '#/lib.ts'\nexport const n = size('x')\n",
+    })
+    const { verdict } = find(judge(config), "drop null from value")
+    expect(verdict.outcome).toBe("survives")
+    expect(verdict.deadBranches.map((branch) => branch.text)).toContain("value?.length")
+  })
+})
+
+describe("P2 on an exported function's union", () => {
+  const files = {
+    "src/lib.ts": [
+      "export type Actor = { readonly type: 'Staff'; readonly id: string } | { readonly type: 'Participant'; readonly code: string }",
+      "export const check = (actor: Actor): string => (actor.type === 'Staff' ? actor.id : actor.code)",
+      "const hidden = (actor: Actor): string => actor.type",
+      "export const used = hidden",
+      "",
+    ].join("\n"),
+    "src/use.ts":
+      "import { check } from '#/lib.ts'\nexport const r = check({ type: 'Staff', id: 's' })\n",
+  }
+
+  it("drops a member of a named union by its discriminant", () => {
+    const results = judge(fixture(files))
+    expect(find(results, `drop { readonly type: "Participant" } from actor`).verdict.outcome).toBe(
+      "survives",
+    )
+    expect(find(results, `drop { readonly type: "Staff" } from actor`).verdict.outcome).toBe(
+      "breaks-in-src",
+    )
+  })
+
+  it("leaves a function that is not exported alone", () => {
+    const results = judge(fixture(files))
+    expect(
+      results.filter(
+        (result) => result.mutation.target === "hidden" && result.mutation.kind === "P2",
+      ),
+    ).toEqual([])
+  })
+})
+
+describe("E on a field", () => {
+  it("tells a field read from one only written", () => {
+    const config = fixture({
+      "src/lib.ts": "export type Visit = { readonly at: string; readonly note: string }\n",
+      "src/use.ts": [
+        "import type { Visit } from '#/lib.ts'",
+        "export const make = (): Visit => ({ at: 'now', note: 'n' })",
+        "export const when = (visit: Visit): string => visit.at",
+        "",
+      ].join("\n"),
+    })
+    const results = judge(config)
+    expect(find(results, "remove at").verdict).toMatchObject({
+      outcome: "breaks-in-src",
+      fieldUse: "read",
+    })
+    expect(find(results, "remove note").verdict).toMatchObject({
+      outcome: "breaks-in-src",
+      fieldUse: "written-only",
+    })
+  })
+})
+
+describe("the guards", () => {
+  it("drops null from a return type, and an error from a configured error channel", () => {
+    const config = fixture(
+      {
+        "src/lib.ts": [
+          "type Result<A, E> = { ok: true; value: A } | { ok: false; error: E }",
+          "export const find = (id: string): string | null => (id === '' ? null : id)",
+          "export const parse = (text: string): Result<number, 'Empty' | 'NaN'> =>",
+          "  text === '' ? { ok: false, error: 'Empty' } : { ok: true, value: Number(text) }",
+          "",
+        ].join("\n"),
+      },
+      { errorChannels: [{ type: "Result", argument: 1 }] },
+    )
+    const results = judge(config)
+    expect(find(results, "drop null from the return type").verdict.outcome).toBe("breaks-in-src")
+    expect(find(results, `drop the error 'Empty'`).verdict.outcome).toBe("breaks-in-src")
+    expect(find(results, `drop the error 'NaN'`).verdict.outcome).toBe("survives")
+  })
+})
+
+describe("the cache", () => {
+  it("reuses a verdict until a file the mutation can affect changes", () => {
+    const config = fixture({
+      "src/lib.ts": "export const greet = (name?: string): string => name ?? 'hi'\n",
+      "src/use.ts": "import { greet } from '#/lib.ts'\nexport const said = greet('Ada')\n",
+    })
+    const first = find(judge(config, "src/lib.ts", true), "make name required")
+    const second = find(judge(config, "src/lib.ts", true), "make name required")
+    expect([first.cached, second.cached]).toEqual([false, true])
+    expect(second.verdict).toEqual(first.verdict)
+    writeFileSync(
+      join(config.root, "src/use.ts"),
+      "import { greet } from '#/lib.ts'\nexport const said = greet()\n",
+    )
+    const third = find(judge(config, "src/lib.ts", true), "make name required")
+    expect(third).toMatchObject({ cached: false, verdict: { outcome: "breaks-in-src" } })
+  })
+})

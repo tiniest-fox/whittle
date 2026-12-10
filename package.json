@@ -1,0 +1,49 @@
+{
+  "name": "@tiniestfox/whittle",
+  "version": "0.1.0",
+  "description": "Find TypeScript types wider than anything uses: narrow one type at a time, type-check, and report who complains.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tiniest-fox/whittle.git"
+  },
+  "bin": {
+    "whittle": "./dist/bin/whittle.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "check": "tsc --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "fmt": "oxfmt --write .",
+    "fmt:check": "oxfmt --check .",
+    "knip": "knip --no-config-hints",
+    "test": "vitest run",
+    "verify": "pnpm fmt:check && pnpm check && pnpm lint && pnpm knip && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "ts-morph": "28.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "knip": "^6.49.0",
+    "oxfmt": "^0.60.0",
+    "oxlint": "1.75.0",
+    "oxlint-tsgolint": "^7.0.2004",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

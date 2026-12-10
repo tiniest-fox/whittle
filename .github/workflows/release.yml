@@ -1,0 +1,40 @@
+# Stages `@tiniestfox/whittle` on npm when a tag `v<version>` is pushed, `<version>` being the
+# one `package.json` names. It runs the whole chain first, so what is staged is what was tested.
+#
+# npm accepts it by trusted publishing: this workflow, named on the package's settings, and
+# allowed only to stage. Nothing is live until a maintainer approves it with their own 2FA
+# (`npm stage approve <id>`). No token is kept anywhere.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  # Trusted publishing, and npm's provenance statement.
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v4
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check the tag names the package's version
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but package.json says $version."
+            exit 1
+          fi
+
+      # Ends with the build, which writes `dist/`, what is published.
+      - run: pnpm verify
+
+      - run: npm stage publish --access public --provenance

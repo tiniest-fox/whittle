@@ -1,0 +1,109 @@
+# whittle
+
+Finds TypeScript types wider than anything uses. It narrows one type at a time, type-checks
+the files that narrowing can affect, and reports who complains:
+
+- **A source file breaks**: something really sends the case the type allows.
+- **Only tests break**: nothing but a test sends it.
+- **Nothing breaks**: the type is wider than anything uses. Where the narrowing makes a check
+  on `null` or `undefined` impossible, or breaks the narrowed function's own body, that check
+  is a **dead branch**, and the report names it.
+
+It only reports. It exits 0 whatever it finds, and 1 only when it cannot run.
+
+```bash
+pnpm add -D @tiniestfox/whittle # Node 24 or later
+```
+
+## Running it
+
+```bash
+whittle --config whittle.config.ts    # what the change since main touched
+whittle --base origin/release         # measured from another branch
+whittle --files src/a.ts src/b.ts     # every declaration in these files
+whittle --all                         # every declaration; slow
+whittle --json                        # one JSON object, not the report
+whittle --no-cache                    # judge everything again
+```
+
+A change is every line added or edited since the merge-base with the base branch, committed or
+not, and every line of a file git does not track yet. A declaration is mutated when any of its
+lines changed. Test files are checked, never mutated.
+
+## Transformations
+
+| Kind | Narrows                                                                                                              | Where                                                            |
+| ---- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `P1` | drops `?` with `undefined`, or `null`, from a parameter or a field; a named type is wrapped in `Exclude`             | every top-level function; every interface and type-literal alias |
+| `P2` | drops one member of a parameter's union, written or named, by its literal or its discriminant                        | exported functions only                                          |
+| `E`  | removes a field; its errors are split into **read** (TS2339, TS2551), **written-only** (TS2353, TS2561) or **other** | interfaces and type-literal aliases                              |
+| `B`  | drops one error from a return type's error channel, for the types `errorChannels` names; a guard                     | explicit return types                                            |
+| `P4` | drops `undefined` or `null` from a return type; a guard                                                              | explicit return types                                            |
+| `F`  | a plugin's own; nothing in the core                                                                                  |                                                                  |
+
+A parameter with a default value is left alone, and a union of more than 12 members is not
+split.
+
+## Configuring a project
+
+A config is a TypeScript module exporting a config as `config` or as its default:
+
+```ts
+import { defineConfig } from "@tiniestfox/whittle"
+
+export default defineConfig({
+  root: "..", // relative to this file; defaults to its folder
+  tsconfig: "tsconfig.json", // whose compiler options the program takes
+  compilerOptions: { jsx: "react-jsx" }, // laid over them
+  include: ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts"],
+  tests: ["**/test/**"],
+  errorChannels: [{ type: "Result", argument: 1 }],
+  plugins: [],
+  cache: ".whittle/cache.json",
+  base: "main",
+})
+```
+
+Every file is in one program, whatever package it belongs to. A package's `#/*` imports are
+resolved from its own `package.json`. An error counts only when it is new: the unmutated
+program's own errors in a file are its baseline, so a file the shared program reads with
+slightly wrong options still works.
+
+## Plugins
+
+A plugin adds a project's own transformations. It is handed each changed source file, a
+`touched(node)` test and `referencingFiles(node)`, and returns mutations: one text edit each,
+with the nodes whose references decide which files it can affect.
+
+```ts
+import type { Plugin } from "@tiniestfox/whittle"
+
+export const mine: Plugin = {
+  name: "mine",
+  mutations: ({ sourceFile, touched }) => [],
+}
+```
+
+`ts-morph`'s `Node`, `Project`, `SyntaxKind` and `ts` are exported, so a plugin uses the same
+copy as the core.
+
+## How a mutation is judged
+
+1. The files it can affect are those that reference the narrowed declaration, and, up to three
+   declarations out, those that reference a top-level declaration built from it. An error in a
+   file that reaches the type by none of these paths, such as a plain structural assignment, is
+   missed, and the mutation reads as surviving.
+2. The edit is applied, those files are type-checked with source files first, and the file is
+   put back. A narrowing a source file breaks stops at the first one, except a removed field,
+   which stops at the first source file that reads it and is otherwise checked everywhere, to tell a read from a write.
+3. On a survivor, a small `no-unnecessary-condition` runs over the same files: optional chaining,
+   `??`, comparisons with `null` or `undefined`, and `typeof x === "undefined"` on a value that
+   can no longer be either. What is new against the unmutated program is a dead branch.
+
+Each check costs one to three seconds on a workspace of about 1,600 files.
+
+## The cache
+
+A verdict is keyed by a hash of the mutation's edit and the text of every file it can affect,
+paths relative to the root, so it is reused only while none of them has changed. It is kept in
+`cache`, at most the 20,000 most recently used.
