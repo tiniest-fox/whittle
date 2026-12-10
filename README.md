@@ -43,7 +43,7 @@ lines changed. Test files are checked, never mutated.
 | `P2` | drops one member of a parameter's union, written or named, by its literal or its discriminant                        | exported functions only                                          |
 | `E`  | removes a field; its errors are split into **read** (TS2339, TS2551), **written-only** (TS2353, TS2561) or **other** | interfaces and type-literal aliases                              |
 | `B`  | drops one error from a return type's error channel, for the types `errorChannels` names; a guard                     | explicit return types                                            |
-| `P4` | drops `undefined` or `null` from a return type; a guard                                                              | explicit return types                                            |
+| `P4` | drops `undefined` or `null` from a return type; a named type is wrapped in `Exclude`; a guard                        | explicit return types                                            |
 | `F`  | a plugin's own; nothing in the core                                                                                  |                                                                  |
 
 A parameter with a default value is left alone, and a union of more than 12 members is not
