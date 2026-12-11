@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        font: 13px sans-serif;
+        color: #fff;
+        background: #11151a;
+      }
+      .row {
+        display: flex;
+        gap: 32px;
+        align-items: end;
+        margin: 12px 0;
+        padding: 14px;
+        border-radius: 8px;
+      }
+      .row div {
+        text-align: center;
+      }
+      .light {
+        background: #f1f3f4;
+        color: #222;
+      }
+      img,
+      svg {
+        display: block;
+        margin: 0 auto 6px;
+        image-rendering: pixelated;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      The page logo (copied from site/index.html) beside the favicon files, on dark and on a light
+      tab strip.
+    </p>
+    <div class="row" id="dark"></div>
+    <div class="row light" id="light"></div>
+    <script>
+      const mark = `<svg width="30" height="30" viewBox="0 0 32 32">
+        <rect width="32" height="32" rx="7" fill="#7fcf8a" />
+        <g stroke="#000" stroke-width="3.5" stroke-linecap="round" fill="none">
+          <path d="M7 9.5H25" opacity="0.45" /><path d="M7 16H19.5" /><path d="M7 22.5H14" />
+        </g></svg>`
+      const cells = `<div>${mark}page logo</div>
+        <div><img src="../../site/favicon.svg" width="30" height="30">favicon.svg</div>
+        <div><img src="../../site/favicon.ico" width="32" height="32">favicon.ico 32</div>
+        <div><img src="../../site/favicon.ico" width="16" height="16">ico at 16</div>
+        <div><img src="../../site/apple-touch-icon.png" width="60" height="60">apple-touch-icon</div>`
+      document.getElementById("dark").innerHTML = cells
+      document.getElementById("light").innerHTML = cells
+    </script>
+  </body>
+</html>
