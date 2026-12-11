@@ -6,6 +6,9 @@ import { relative } from "node:path"
 import type { Mutation } from "./mutation.ts"
 import type { Verdict } from "./verdict.ts"
 
+/** A path relative to the root, as a key and a report name it. */
+export const relativePath = (root: string, file: string): string => relative(root, file)
+
 export const relativeMutation = (root: string, mutation: Mutation): Mutation => ({
   ...mutation,
   file: relative(root, mutation.file),

@@ -16,19 +16,21 @@ it after every step that changes files.
   engine); an export added or removed there changes its group in `README.md`'s "What it
   exports" too. Everything else in `src/` is internal, in layers by responsibility:
 
-  | where            | owns                                                                                               | may import                                                              |
-  | ---------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-  | `src/model/`     | plain data: `Mutation`, `Verdict`, `Scope`, `Result`; the one place paths become root-relative     | nothing else in `src/`                                                  |
-  | `src/judge/`     | pure: errors and dead branches before and after an edit → `Verdict`; the cache key from file texts | `model`                                                                 |
-  | `src/program/`   | ts-morph: build the project, apply an edit, diagnostics, references, dead branches                 | `model`, ts-morph, `node:fs`                                            |
-  | `src/mutations/` | generators: target finding, P1, P2, P4, B, E, type text; the plugin contract and dispatch          | `model`, ts-morph                                                       |
-  | `src/io/`        | git, the cache on disk, config loading, the report                                                 | `model`, the plugin types, `node:fs`, `node:child_process`              |
-  | `src/run.ts`     | the orchestrator: the only module that wires the layers together                                   | every layer, but not ts-morph, `node:fs` or `node:child_process` itself |
+  | where                 | owns                                                                                                 | may import                                                              |
+  | --------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+  | `src/model/`          | plain data: `Mutation`, `Verdict`, `Scope`, `Result`; the one place paths become root-relative       | nothing else in `src/`                                                  |
+  | `src/judge/`          | pure: errors and dead branches before and after an edit → `Verdict`; the cache key from file texts   | `model`                                                                 |
+  | `src/program/`        | ts-morph: build the project, apply an edit, diagnostics, references, the import graph, dead branches | `model`, ts-morph, `node:fs`                                            |
+  | `src/mutations/`      | generators: target finding, P1, P2, P4, B, E, type text; the plugin contract and dispatch            | `model`, ts-morph                                                       |
+  | `src/io/`             | git, the cache on disk, config loading, the report                                                   | `model`, the plugin types, `node:fs`, `node:child_process`              |
+  | `src/run.ts`          | the orchestrator: generation, the cache, reach, and handing checks out                               | every layer, but not ts-morph, `node:fs` or `node:child_process` itself |
+  | `src/check-worker.ts` | checking a mutation with lazy baselines, in this thread or a worker thread; the worker entry         | the same as `src/run.ts`                                                |
 
   `.oxlintrc.json`'s `no-restricted-imports` overrides enforce the last column. A layer that
   needs another's work is handed it by `src/run.ts`, as `judge` is handed a `Probe` and
-  `mutations`' `withReach` is handed a `reach`. `Mutation` and `Verdict` stay plain, serializable
-  data, so a check can later cross a worker boundary.
+  `mutations`' `withReach` is handed a `reach`. `src/run.ts` and `src/check-worker.ts` are the
+  only modules that wire layers together. `Mutation` and `Verdict` stay plain, serializable
+  data: a worker is handed `ProgramOptions` and `Mutation`s, and hands back `Verdict`s.
 
 - Node runs the `.ts` files directly in this checkout. A relative import names the `.ts` file
   it loads; the build (`tsconfig.build.json`) rewrites each one to `.js` in `dist/`, which is
@@ -40,8 +42,10 @@ it after every step that changes files.
   every verdict over a scripted change to a git copy of it (`corpus/change.ts`) with
   `test/corpus-change.golden.json`. A change meant to keep verdicts leaves both files alone;
   one meant to change them re-records them with `pnpm vitest run test/corpus.test.ts -u`, so
-  the difference is reviewed. Its `feature-NN` packages are written by `corpus/generate.ts`;
-  `pnpm bench` times a run.
+  the difference is reviewed. Its `feature-NN` packages are written by `corpus/generate.ts`.
+  `pnpm bench` times a fixed matrix of scenarios against the agreed targets, each in a fresh
+  process, on generated copies of 439 and 1,639 files with and without the feature-to-feature
+  chain; `pnpm bench <words>` runs only the scenarios named by every word (`--list` names them).
 - whittle knows nothing of any host repository. A project's own transformations belong in a
   plugin in that project, never here.
 

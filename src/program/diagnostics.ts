@@ -1,10 +1,6 @@
-/**
- * The program's type errors in a file, and the baseline of each file before any mutation: its
- * own errors and dead branches, worked out once each.
- */
+/** The program's type errors in a file, as it stands now: unmutated, or with an edit applied. */
 import { ts, type Project } from "ts-morph"
-import type { DeadBranch, Diagnostic } from "../model/verdict.ts"
-import { deadBranchesIn } from "./dead-branches.ts"
+import type { Diagnostic } from "../model/verdict.ts"
 
 /** The syntactic and semantic errors of one file, as the program stands now. */
 export const diagnosticsOf = (project: Project, file: string): Array<Diagnostic> => {
@@ -26,23 +22,4 @@ export const diagnosticsOf = (project: Project, file: string): Array<Diagnostic>
       message: ts.flattenDiagnosticMessageText(diagnostic.messageText, " "),
     }
   })
-}
-
-/** A file's errors and dead branches in the unmutated program. */
-type Baseline = (file: string) => {
-  readonly errors: ReadonlyArray<Diagnostic>
-  readonly dead: ReadonlyArray<DeadBranch>
-}
-
-/** Each file's baseline, worked out the first time it is asked for; ask before any edit. */
-export const createBaseline = (project: Project): Baseline => {
-  const known = new Map<string, ReturnType<Baseline>>()
-  return (file) => {
-    const found = known.get(file) ?? {
-      errors: diagnosticsOf(project, file),
-      dead: deadBranchesIn(project, file),
-    }
-    known.set(file, found)
-    return found
-  }
 }
