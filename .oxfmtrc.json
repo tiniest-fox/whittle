@@ -11,6 +11,8 @@
     "dist/**",
     ".whittle/**",
     "corpus/packages/feature-*/**",
-    "test/*.golden.json"
+    "test/*.golden.json",
+    ".atelier/**",
+    ".claude/skills/**"
   ]
 }
